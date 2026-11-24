@@ -1,8 +1,9 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState, useRef } from "react";
 import { getShapeColor, getShapeLabel, type ShapeId } from "./game/shapeCatalog";
 import { playFeedback, vibrateForMismatch, vibrateForSuccess } from "./game/feedback";
 import { isRoundComplete, attemptMatch as attemptMatchLogic } from "./game/shapeMatching";
 import { useGameStore } from "./game/gameStore";
+import CelebrationMessage from "./components/CelebrationMessage";
 import "./silhouette-tokens.css";
 import "./App.css";
 
@@ -80,6 +81,7 @@ function ShapeArtwork({
 export default function App() {
   const store = useGameStore();
   const [showCelebration, setShowCelebration] = useState(false);
+  const celebrationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   if (!store.round) {
     return null;
@@ -100,12 +102,23 @@ export default function App() {
     }
 
     setShowCelebration(true);
-    const timer = setTimeout(() => {
+    
+    // Clear any existing timeout
+    if (celebrationTimeoutRef.current) {
+      clearTimeout(celebrationTimeoutRef.current);
+    }
+
+    // Set timeout to advance to next round after 1.5 seconds
+    celebrationTimeoutRef.current = setTimeout(() => {
       store.advanceToNextRound();
       setShowCelebration(false);
     }, 1500); // 1.5 seconds
 
-    return () => clearTimeout(timer);
+    return () => {
+      if (celebrationTimeoutRef.current) {
+        clearTimeout(celebrationTimeoutRef.current);
+      }
+    };
   }, [complete, store]);
 
   function handleTargetTap(shapeId: ShapeId): void {
@@ -280,11 +293,7 @@ export default function App() {
                 : `${store.round.matchedShapes.length} of ${store.round.shapes.length} pairs matched.`)}
       </p>
 
-      {showCelebration && (
-        <div className="celebration-overlay" aria-hidden="false">
-          <div className="celebration-message">Great job!</div>
-        </div>
-      )}
+      {showCelebration && <CelebrationMessage show={showCelebration} />}
     </main>
   );
 }
