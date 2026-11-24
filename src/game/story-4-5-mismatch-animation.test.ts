@@ -145,21 +145,13 @@ describe("Story 4-5: Mismatch Animation (Shake/Pulse) - Core", () => {
 
   // ==================== SYNCHRONIZATION TESTS ====================
 
-  it("triggers mismatch feedback (sound and vibration) simultaneously with animation", () => {
+  it("triggers mismatch feedback (sound) simultaneously with animation", () => {
     // Synchronization happens in handleTargetTap:
     // 1. addShakingTarget(shapeId) -- starts animation
     // 2. playFeedback("mismatch") -- plays sound
-    // 3. vibrateForMismatch() -- triggers vibration
-    // All three called in same function call = synchronous
+    // Both called in same function call = synchronous
     const synchronous = true;
     expect(synchronous).toBe(true);
-  });
-
-  it("vibration completes before shake animation ends (100ms < 400ms)", () => {
-    // Vibration duration: 35ms (from vibrateForMismatch)
-    // Animation duration: 400ms
-    // Vibration finishes well before animation ends
-    expect(35).toBeLessThan(400);
   });
 
   it("mismatch sound duration aligns with shake animation (280ms ≈ 400ms)", () => {

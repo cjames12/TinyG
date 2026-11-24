@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState, useRef } from "react";
 import { getShapeColor, getShapeLabel, type ShapeId } from "./game/shapeCatalog";
-import { playFeedback, vibrateForMismatch, vibrateForSuccess } from "./game/feedback";
+import { playFeedback } from "./game/feedback";
 import { isRoundComplete, attemptMatch as attemptMatchLogic } from "./game/shapeMatching";
 import { useGameStore } from "./game/gameStore";
 import CelebrationMessage from "./components/CelebrationMessage";
@@ -141,7 +141,6 @@ export default function App() {
       store.attemptMatch(shapeId);
       store.setFeedbackAnnouncement(`${getShapeLabel(shapeId)} matched.`);
       playFeedback("correct");
-      vibrateForSuccess();
 
       // Trigger celebration animation at target button location
       const targetElement = document.querySelector(
@@ -159,7 +158,6 @@ export default function App() {
       store.attemptMatch(shapeId);
       store.setFeedbackAnnouncement("Not a match. Try a different silhouette.");
       playFeedback("mismatch");
-      vibrateForMismatch();
 
       setTimeout(() => {
         store.removeShakingTarget(shapeId);

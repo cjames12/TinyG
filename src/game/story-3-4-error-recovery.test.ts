@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { createRound, selectShape, attemptMatch, type ShapeRound } from './shapeMatching';
-import { playFeedback, vibrateForMismatch, vibrateForSuccess } from './feedback';
+import { playFeedback } from './feedback';
 import { useGameStore, type GameState } from './gameStore';
 
 /**
@@ -168,42 +168,7 @@ describe('Story 3-4: Error Recovery Without Penalty', () => {
     });
   });
 
-  describe('AC4: Vibration is lighter than success feedback', () => {
-    it('should vibrate less for mismatch (35ms) than success (100-150ms pattern)', () => {
-      const vibrate = vi.fn();
-      vi.stubGlobal('navigator', { vibrate });
-
-      vibrateForMismatch();
-      expect(vibrate).toHaveBeenCalledWith(35);
-
-      vibrate.mockClear();
-      vibrateForSuccess();
-      
-      // Success is [100, 50, 100] - total 250ms with pattern
-      expect(vibrate).toHaveBeenCalledWith([100, 50, 100]);
-    });
-
-    it('should use single pulse for mismatch (not pattern) for gentleness', () => {
-      const vibrate = vi.fn();
-      vi.stubGlobal('navigator', { vibrate });
-
-      vibrateForMismatch();
-      
-      // Mismatch is a single value, not an array pattern
-      expect(vibrate).toHaveBeenCalledWith(expect.any(Number));
-      expect(vibrate).not.toHaveBeenCalledWith(expect.any(Array));
-    });
-
-    it('should handle unavailable vibration gracefully', () => {
-      vi.stubGlobal('navigator', {});
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      expect(() => vibrateForMismatch()).not.toThrow();
-      expect(() => vibrateForSuccess()).not.toThrow();
-    });
-  });
-
-  describe('AC5: Feedback announcements are encouraging, not punitive', () => {
+  describe('AC4: Feedback announcements are encouraging, not punitive', () => {
     it('should not use punitive language in feedback announcements', () => {
       // Current announcement: "Not a match. Try a different silhouette."
       // This is encouraging, not punitive

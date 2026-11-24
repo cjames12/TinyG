@@ -57,16 +57,13 @@ afterEach(() => {
 });
 
 describe("browser feedback", () => {
-  it("plays feedback tones and requests a short vibration for a mismatch", async () => {
+  it("plays feedback tones for both correct and mismatch", async () => {
     const FakeAudioContext = createAudioContextStub();
-    const vibrate = vi.fn();
     vi.stubGlobal("window", { AudioContext: FakeAudioContext });
-    vi.stubGlobal("navigator", { vibrate });
 
-    const { playFeedback, vibrateForMismatch } = await import("./feedback");
+    const { playFeedback } = await import("./feedback");
     playFeedback("correct");
     playFeedback("mismatch");
-    vibrateForMismatch();
 
     expect(FakeAudioContext.latest.oscillatorCount).toBe(5);
     expect(FakeAudioContext.latest.oscillatorFrequencies).toEqual([
@@ -83,7 +80,6 @@ describe("browser feedback", () => {
       "square",
       "square",
     ]);
-    expect(vibrate).toHaveBeenCalledWith(35);
   });
 
   it("resumes a suspended audio context before playing the success chime", async () => {
@@ -113,32 +109,18 @@ describe("browser feedback", () => {
     expect(FakeAudioContext.latest.oscillatorCount).toBe(0);
   });
 
-  it("keeps the game usable when audio and vibration are unavailable", async () => {
+  it("keeps the game usable when audio is unavailable", async () => {
     vi.resetModules();
     vi.unstubAllGlobals();
     vi.stubGlobal("window", {});
     vi.stubGlobal("navigator", {});
     const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
-    const { playFeedback, vibrateForMismatch } = await import("./feedback");
+    const { playFeedback } = await import("./feedback");
 
     expect(() => playFeedback("correct")).not.toThrow();
-    expect(() => vibrateForMismatch()).not.toThrow();
     // Should warn once per function call, so we expect at least 1
     expect(warning.mock.calls.length).toBeGreaterThan(0);
-  });
-
-  it("vibrates even when muted", async () => {
-    const vibrate = vi.fn();
-    vi.stubGlobal("navigator", { vibrate });
-
-    const { useGameStore } = await import('./gameStore');
-    useGameStore.setState({ isMuted: true });
-
-    const { vibrateForSuccess } = await import("./feedback");
-    vibrateForSuccess();
-
-    expect(vibrate).toHaveBeenCalledWith([100, 50, 100]);
   });
 
   it("plays audio when unmuted", async () => {
@@ -174,3 +156,4 @@ describe("browser feedback", () => {
     }
   });
 });
+

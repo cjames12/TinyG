@@ -4,13 +4,11 @@ import { cleanup, fireEvent, render, screen, waitFor, act } from "@testing-libra
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import App from "./App";
-import { playFeedback, vibrateForMismatch, vibrateForSuccess } from "./game/feedback";
+import { playFeedback } from "./game/feedback";
 import { useGameStore } from "./game/gameStore";
 
 vi.mock("./game/feedback", () => ({
   playFeedback: vi.fn(),
-  vibrateForMismatch: vi.fn(),
-  vibrateForSuccess: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -56,7 +54,6 @@ describe("Shape Sorter interactions", () => {
     fireEvent.click(wrongTarget!);
 
     expect(playFeedback).toHaveBeenNthCalledWith(2, "mismatch");
-    expect(vibrateForMismatch).toHaveBeenCalledOnce();
     // After mismatch, shape should remain selected for immediate retry
     expect(nextSource.getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("status").textContent).toBe(
@@ -67,7 +64,7 @@ describe("Shape Sorter interactions", () => {
     ).toBe("1");
   });
 
-  it("triggers success vibration when shapes match", () => {
+  it("plays feedback sound when shapes match", () => {
     render(<App />);
 
     const firstSource = screen.getAllByRole("button", { name: /^Select / })[0];
@@ -78,7 +75,7 @@ describe("Shape Sorter interactions", () => {
       screen.getByRole("button", { name: `${firstShape} silhouette target` }),
     );
 
-    expect(vibrateForSuccess).toHaveBeenCalledOnce();
+    expect(playFeedback).toHaveBeenCalledWith("correct");
   });
 
   it("animates matched shape to silhouette position with is-matched class", () => {
