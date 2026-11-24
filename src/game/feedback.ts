@@ -1,3 +1,5 @@
+import { useGameStore } from './gameStore';
+
 export type FeedbackKind = "correct" | "mismatch";
 
 let sharedAudioContext: AudioContext | null = null;
@@ -13,6 +15,14 @@ function warnAudioUnavailable(error?: unknown): void {
 }
 
 export function playFeedback(kind: FeedbackKind): void {
+  // Check mute state early
+  const { isMuted } = useGameStore.getState();
+  
+  // Early return if muted
+  if (isMuted) {
+    return;
+  }
+
   if (typeof window === "undefined" || typeof window.AudioContext !== "function") {
     warnAudioUnavailable();
     return;

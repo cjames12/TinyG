@@ -4,6 +4,8 @@ import { playFeedback, vibrateForMismatch, vibrateForSuccess } from "./game/feed
 import { isRoundComplete, attemptMatch as attemptMatchLogic } from "./game/shapeMatching";
 import { useGameStore } from "./game/gameStore";
 import CelebrationMessage from "./components/CelebrationMessage";
+import MuteToggle from "./components/MuteToggle";
+import SettingsPanel from "./components/SettingsPanel";
 import "./silhouette-tokens.css";
 import "./App.css";
 
@@ -167,6 +169,17 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <MuteToggle />
+      <button
+        className="settings-icon"
+        onClick={() => store.toggleSettings()}
+        aria-label="Open settings"
+        type="button"
+      >
+        ⚙️
+      </button>
+      <SettingsPanel />
+      
       <header className="page-header">
         <h1>Shape Sorter</h1>
         <div

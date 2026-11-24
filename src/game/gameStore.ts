@@ -21,6 +21,8 @@ interface GameStore {
   feedbackAnnouncement: string | null;
   animatingShapes: Set<ShapeId>;
   shakingTargets: Set<ShapeId>;
+  isMuted: boolean;
+  showSettings: boolean;
 
   // Actions
   initializeRound: () => void;
@@ -33,6 +35,8 @@ interface GameStore {
   addShakingTarget: (shapeId: ShapeId) => void;
   removeShakingTarget: (shapeId: ShapeId) => void;
   startNewRound: () => void;
+  toggleMute: () => void;
+  toggleSettings: () => void;
 
   // Validation
   canTransitionTo: (nextState: GameState) => boolean;
@@ -64,6 +68,8 @@ export const useGameStore = create<GameStore>()(
       feedbackAnnouncement: null,
       animatingShapes: new Set(),
       shakingTargets: new Set(),
+      isMuted: false,
+      showSettings: false,
 
       canTransitionTo: (nextState: GameState) => {
         const current = get().state;
@@ -229,6 +235,18 @@ export const useGameStore = create<GameStore>()(
           }
           return { state: 'roundComplete' };
         });
+      },
+
+      toggleMute: () => {
+        set((state) => ({
+          isMuted: !state.isMuted,
+        }));
+      },
+
+      toggleSettings: () => {
+        set((state) => ({
+          showSettings: !state.showSettings,
+        }));
       },
     }),
 );

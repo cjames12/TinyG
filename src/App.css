@@ -414,3 +414,45 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Settings Icon */
+.settings-icon {
+  position: fixed;
+  top: 16px;
+  right: 72px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+  z-index: 999;
+  line-height: 1;
+}
+
+.settings-icon:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.settings-icon:active {
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.settings-icon:focus-visible {
+  outline: 2px solid #4a90e2;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .settings-icon {
+    top: 8px;
+    right: 64px;
+    font-size: 24px;
+    padding: 6px;
+  }
+}

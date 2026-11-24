@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import App from "./App";
 import { playFeedback, vibrateForMismatch, vibrateForSuccess } from "./game/feedback";
+import { useGameStore } from "./game/gameStore";
 
 vi.mock("./game/feedback", () => ({
   playFeedback: vi.fn(),
@@ -14,6 +15,7 @@ vi.mock("./game/feedback", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  useGameStore.setState({ isMuted: false, showSettings: false });
 });
 
 afterEach(() => {
