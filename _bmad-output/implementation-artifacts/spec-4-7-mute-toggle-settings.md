@@ -2,7 +2,7 @@
 title: 'Story 4-7: Mute Toggle & Settings Panel'
 type: 'feature'
 created: '2026-11-24'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 story_key: '4-7-mute-toggle-settings-panel'
 review_loop_iteration: 0
