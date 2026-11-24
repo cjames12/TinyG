@@ -146,38 +146,6 @@ h1 {
   }
 }
 
-@keyframes shake-reject {
-  0%, 100% {
-    transform: translate(-50%, -50%);
-  }
-  10% {
-    transform: translate(calc(-50% - 6px), -50%);
-  }
-  20% {
-    transform: translate(calc(-50% + 6px), -50%);
-  }
-  30% {
-    transform: translate(calc(-50% - 6px), -50%);
-  }
-  40% {
-    transform: translate(calc(-50% + 6px), -50%);
-  }
-  50% {
-    transform: translate(calc(-50% - 6px), -50%);
-  }
-  60% {
-    transform: translate(calc(-50% + 6px), -50%);
-  }
-  70% {
-    transform: translate(calc(-50% - 3px), -50%);
-  }
-  80% {
-    transform: translate(calc(-50% + 3px), -50%);
-  }
-  90% {
-    transform: translate(calc(-50% - 1px), -50%);
-  }
-}
 
 .target-button {
   border-color: var(--silhouette-outline);
