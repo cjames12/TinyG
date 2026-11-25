@@ -38,7 +38,6 @@ describe("Story 4-2: Visual Feedback Consistency", () => {
         { name: "matched shape animation", duration: 500 },
         { name: "celebration particles", duration: 600 },
         { name: "sound feedback", duration: 230 },
-        { name: "vibration feedback", duration: 250 },
       ];
 
       animations.forEach((anim) => {
@@ -54,7 +53,6 @@ describe("Story 4-2: Visual Feedback Consistency", () => {
       const animations = [
         { name: "shake animation", duration: 400 },
         { name: "error sound", duration: 280 },
-        { name: "error vibration", duration: 35 },
       ];
 
       animations.forEach((anim) => {
@@ -506,26 +504,14 @@ describe("Story 4-2: Visual Feedback Consistency", () => {
       expect(animationEnd - audioEnd).toBeLessThanOrEqual(300);
     });
 
-    it("should synchronize vibration and animation timing for success", () => {
-      const vibrationPattern = [100, 50, 100]; // 250ms total
-      const vibrationDuration = vibrationPattern.reduce((a, b) => a + b, 0);
-
-      const animationDuration = 500;
-
-      // Both should trigger at same time (within 50ms)
-      expect(vibrationDuration).toBeLessThanOrEqual(animationDuration);
-    });
-
     it("should maintain error feedback consistency", () => {
       const errorFeedback = {
         sound: 280, // Descending tones
-        vibration: 35, // Single pulse
         animation: 400, // Shake
       };
 
       // Animation should be longest
       expect(errorFeedback.animation).toBeGreaterThanOrEqual(errorFeedback.sound);
-      expect(errorFeedback.animation).toBeGreaterThanOrEqual(errorFeedback.vibration);
     });
 
     it("should clean up all animations and feedback without conflicts", () => {

@@ -8,7 +8,7 @@ import { useGameStore, type GameState } from './gameStore';
  *
  * Acceptance Criteria:
  * - Mismatch returns shape to original position with no penalty
- * - Error sound and vibration are gentle and non-scary
+ * - Error sound is gentle and non-scary; no vibration
  * - Shape remains selected for immediate retry
  * - Child can keep playing without frustration
  * - No score lost, no punitive "try again" messaging

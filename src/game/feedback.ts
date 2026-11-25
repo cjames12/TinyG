@@ -78,27 +78,3 @@ export function playFeedback(kind: FeedbackKind): void {
     warnAudioUnavailable(error);
   }
 }
-
-export function vibrateForMismatch(): void {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
-    return;
-  }
-
-  try {
-    navigator.vibrate(35);
-  } catch (error) {
-    console.warn("Vibration feedback is unavailable.", error);
-  }
-}
-
-export function vibrateForSuccess(): void {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
-    return;
-  }
-
-  try {
-    navigator.vibrate([100, 50, 100]);
-  } catch (error) {
-    console.warn("Vibration feedback is unavailable.", error);
-  }
-}

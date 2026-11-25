@@ -82,6 +82,23 @@ describe("browser feedback", () => {
     ]);
   });
 
+  it("never vibrates the device for correct or mismatch feedback", async () => {
+    const FakeAudioContext = createAudioContextStub();
+    const vibrate = vi.fn(() => true);
+    vi.stubGlobal("window", { AudioContext: FakeAudioContext });
+    vi.stubGlobal("navigator", { vibrate });
+
+    const { useGameStore } = await import("./gameStore");
+    useGameStore.setState({ isMuted: false });
+
+    const { playFeedback } = await import("./feedback");
+    playFeedback("correct");
+    playFeedback("mismatch");
+
+    expect(FakeAudioContext.latest.oscillatorCount).toBe(5);
+    expect(vibrate).not.toHaveBeenCalled();
+  });
+
   it("resumes a suspended audio context before playing the success chime", async () => {
     const FakeAudioContext = createAudioContextStub("suspended");
     vi.stubGlobal("window", { AudioContext: FakeAudioContext });

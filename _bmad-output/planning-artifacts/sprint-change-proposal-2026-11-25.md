@@ -152,4 +152,5 @@ Story 1.3     OLD: **And** the device vibrates (50–100ms, lighter intensity, d
 - 2026-11-25 — Proposal approved by cjlansangan (all 8 change proposals approved incrementally).
 - 2026-11-25 — Planning, UX, architecture, and implementation-doc edits applied (16 files). `epics.md` and `stories-part1–3.md` verified identical in story content.
 - 2026-11-25 — `sprint-status.yaml` regenerated from `stories-part1–3.md` (7 epics, 41 stories); validation passed.
-- **Pending:** Developer cleanup task (§4.8) → `bmad-build`; then re-run `bmad-sprint-planning` readiness gate.
+- **Done (2026-11-25):** Developer cleanup task (§4.8) via `bmad-build` — see `implementation-artifacts/spec-remove-vibration-dead-code.md`. Guard tests in `src/App.vibration-guard.test.tsx` and `src/game/feedback.test.ts`. Pre-existing suite failures (10 in App.test.tsx) deferred to `deferred-work.md`.
+- **Pending:** re-run `bmad-sprint-planning` readiness gate.
