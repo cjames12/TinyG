@@ -10,6 +10,8 @@ baseline_commit: '17da215'
 context: []
 ---
 
+> **Superseded (2026-11-25):** Device vibration was removed from TinyG (commit 51f862e). Vibration details below are historical. See `planning-artifacts/sprint-change-proposal-2026-11-25.md`.
+
 # Story 4-7: Mute Toggle & Settings Panel
 
 **Epic:** 4 — Design System & Visual Polish  

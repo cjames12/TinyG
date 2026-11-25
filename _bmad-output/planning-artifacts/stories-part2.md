@@ -231,5 +231,5 @@ So that I can control the game's audio without complicated menus.
 **And** toggle syncs state between both locations
 **And** mute state persists during the session
 **And** when muted, all sounds are silent (success, error, etc.)
-**And** visual and haptic feedback still work (not muted)
+**And** visual feedback still works (not muted)
 **And** Settings Panel can be opened/closed without interrupting gameplay

@@ -4,7 +4,7 @@
 
 ## Goal
 
-Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound, vibration, and animation. This epic establishes the core interaction pattern that all subsequent epics (rounds, difficulty, polish) depend on. Success = tapping shapes feels instant and responsive, with clear visual and tactile rewards.
+Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound and animation. This epic establishes the core interaction pattern that all subsequent epics (rounds, difficulty, polish) depend on. Success = tapping shapes feels instant and responsive, with clear visual and audio rewards.
 
 ## Stories
 
@@ -23,20 +23,19 @@ Child can select shapes, attempt matches, and receive immediate feedback (succes
 - Visual cue is high-contrast for 4-year-olds (glow + scale-up or bright border recommended)
 - Shape switching is smooth (no visual glitches)
 
-**Success Match Feedback (FRs 5, 6, 7):**
+**Success Match Feedback (FRs 5, 6):**
 - Shape snaps to silhouette position with smooth animation (0.3–0.5s, cubic-bezier easing recommended)
 - Success sound plays (cheerful, 0.5–1s duration) — handled by Epic 5
-- Device vibration triggers (100–150ms, medium intensity) — handled by Epic 5
 - Tap-to-feedback latency must be <100ms
 - Shape locks in place after successful match (not returnable)
 
-**Mismatch Feedback (FRs 10–14):**
+**Mismatch Feedback (FRs 10, 12–14):**
 - Silhouette shakes/pulses for 300–500ms on mismatch (visual rejection)
 - Error sound plays (gentle, 0.3–0.5s, descending tone, not scary) — handled by Epic 5
-- Device vibration triggers (50–100ms, lighter intensity, distinct from success) — handled by Epic 5
 - Selected shape smoothly returns to original position (CSS transition, 300ms)
 - Shape remains selected for immediate retry (no loss of selection)
 - Tap-to-feedback latency <300ms
+- No device vibration on success or mismatch (removed per Sprint Change Proposal 2026-11-25)
 
 **Design Tokens (from Design System):**
 - **Colors:** Shape colors from primary palette (red, blue, yellow, green, purple, pink, orange, teal)
@@ -81,8 +80,8 @@ Child can select shapes, attempt matches, and receive immediate feedback (succes
 **Selection Feedback Loop:**
 1. Child taps shape → instant visual cue (glow + scale)
 2. Child sees selection confirmed immediately
-3. Child taps silhouette → smooth snap animation + sound/vibration
-4. Visual, audio, haptic feedback stack (multisensory confirmation)
+3. Child taps silhouette → smooth snap animation + sound
+4. Visual and audio feedback stack (multisensory confirmation)
 
 **Error Recovery (No Penalty):**
 - Mismatch shakes silhouette (visual: "try again")
@@ -93,7 +92,6 @@ Child can select shapes, attempt matches, and receive immediate feedback (succes
 **4-Year-Old Considerations:**
 - High contrast for visual cues (glow color must stand out from shape color and background)
 - Instant feedback (no waiting, no animations that feel slow)
-- Tactile (vibration gives physical confirmation)
 - No cognitive load (no scores, timers, or decision trees)
 
 ## Cross-Story Dependencies
@@ -105,7 +103,7 @@ Child can select shapes, attempt matches, and receive immediate feedback (succes
 **With Other Epics:**
 - Story 1.1–1.4 feed into Epic 2 (round initialization must generate shapes that are selectable)
 - Stories 1.1–1.4 depend on design tokens from Epic 4 (colors, animation durations, easing)
-- Epic 5 (audio/haptic) augments success/mismatch feedback in 1.2–1.3
+- Epic 5 (audio) augments success/mismatch feedback in 1.2–1.3
 - Story 1.5 (state machine) is independent and can be tested in isolation
 
 **No backward dependencies:** Epic 1 does not depend on any other epic completing first.

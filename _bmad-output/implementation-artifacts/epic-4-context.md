@@ -48,7 +48,7 @@ Game has a cohesive, friendly visual identity with consistent design tokens, smo
 **Mute Toggle & Settings (from FR25, UX-DR9):**
 - Toggle visible in top-right corner (icon or label) and optional settings panel
 - Mute state syncs across locations
-- When muted: sounds silent, visual/haptic feedback still works
+- When muted: sounds silent, visual feedback still works
 - Persist mute state during session
 
 ## Technical Decisions
@@ -78,9 +78,9 @@ Game has a cohesive, friendly visual identity with consistent design tokens, smo
 **Accessibility (FR22, FR29–30, NFR9–10):**
 - Selection cue instant (no animation delay) for tactile feedback
 - Color contrast ≥3:1 for shapes/silhouettes vs. background
-- Multi-modal feedback: visual (glow, color fill) + audio (success/error sounds) + haptic (vibration)
+- Multi-modal feedback: visual (glow, color fill) + audio (success/error sounds)
 - No time pressure; child controls interaction pace
-- Mute toggle works independently of visual/haptic feedback
+- Mute toggle works independently of visual feedback
 
 ## Cross-Story Dependencies
 
@@ -94,7 +94,7 @@ Game has a cohesive, friendly visual identity with consistent design tokens, smo
 
 **Epic 1 & 2 Completed:** Core gameplay (selection, matching, deselection, rounds) is fully functional with 300+ passing tests. Shape board is populated, matches work, game state machine is solid.
 
-**Epic 3 Completed:** Responsive design, accessibility, multi-modal feedback, and no time pressure fully verified. Touch targets 48px+, color contrast 3:1+, audio/vibration/visual feedback synchronized.
+**Epic 3 Completed:** Responsive design, accessibility, multi-modal feedback, and no time pressure fully verified. Touch targets 48px+, color contrast 3:1+, audio/visual feedback synchronized.
 
 **Current State:**
 - Stories 4-1 & 4-2 (Design Tokens, Shape Components) are complete with 66 passing tests

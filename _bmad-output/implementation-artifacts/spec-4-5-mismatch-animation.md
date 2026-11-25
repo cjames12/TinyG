@@ -10,6 +10,8 @@ baseline_commit: '08b34a580bf310034069ab8fa453581451c8f602'
 context: []
 ---
 
+> **Superseded (2026-11-25):** Device vibration was removed from TinyG (commit 51f862e). Vibration details below are historical. See `planning-artifacts/sprint-change-proposal-2026-11-25.md`.
+
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
