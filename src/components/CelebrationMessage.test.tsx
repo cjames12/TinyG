@@ -78,7 +78,7 @@ describe("Story 4-6: Round-End Celebration Message", () => {
     });
 
     it("should setup timers for removal", async () => {
-      const setTimeoutSpy = vi.spyOn(global, "setTimeout");
+      const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
 
       render(<CelebrationMessage show={true} />);
 
@@ -111,7 +111,7 @@ describe("Story 4-6: Round-End Celebration Message", () => {
 
   describe("DOM cleanup", () => {
     it("should clean up timers on unmount", async () => {
-      const clearTimeoutSpy = vi.spyOn(global, "clearTimeout");
+      const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
 
       const { unmount } = render(<CelebrationMessage show={true} />);
 

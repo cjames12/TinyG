@@ -51,7 +51,7 @@ describe('SettingsPanel', () => {
     
     const overlay = container.querySelector('.settings-overlay') as HTMLElement;
     if (overlay) {
-      await user.click(overlay, { bubbles: true });
+      await user.click(overlay);
       // Give time for state update
       await new Promise(resolve => setTimeout(resolve, 50));
       expect(useGameStore.getState().showSettings).toBe(false);

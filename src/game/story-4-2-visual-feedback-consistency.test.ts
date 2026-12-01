@@ -187,7 +187,7 @@ describe("Story 4-2: Visual Feedback Consistency", () => {
         "is-selected backdrop": 0.5,
       };
 
-      Object.entries(opacityMap).forEach(([element, opacity]) => {
+      Object.entries(opacityMap).forEach(([, opacity]) => {
         const el = document.createElement("span");
         el.style.opacity = String(opacity);
         container.appendChild(el);
@@ -214,7 +214,7 @@ describe("Story 4-2: Visual Feedback Consistency", () => {
         error: "rgb(196, 28, 59)", // Red for mismatch (RGB)
       };
 
-      Object.entries(feedbackColors).forEach(([state, color]) => {
+      Object.entries(feedbackColors).forEach(([, color]) => {
         const element = document.createElement("div");
         element.style.color = color;
         container.appendChild(element);
@@ -318,7 +318,7 @@ describe("Story 4-2: Visual Feedback Consistency", () => {
         selection: 140,
       };
 
-      Object.entries(animations).forEach(([type, duration]) => {
+      Object.entries(animations).forEach(([, duration]) => {
         const element = document.createElement("button");
         element.style.transitionDuration = `${duration}ms`;
         container.appendChild(element);
@@ -545,7 +545,6 @@ describe("Story 4-2: Visual Feedback Consistency", () => {
     it("should maintain consistent frame rate during animations", () => {
       // Frame rate test: collect timing data
       const frameCount = 10; // Reduced from 60 for practical testing
-      let frameCount2 = 0;
 
       // Create timestamps
       const timestamps: number[] = [];

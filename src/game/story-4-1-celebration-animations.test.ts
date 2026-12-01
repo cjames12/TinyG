@@ -521,7 +521,6 @@ describe("Story 4-1: Celebration Animations", () => {
       shape1.classList.add("is-matched");
       shape2.classList.add("is-matched");
 
-      const celebrations = container.querySelectorAll(".celebration-particles");
       // Both should trigger celebrations (even if only one element exists and updates position)
       expect(shape1.classList.contains("is-matched")).toBe(true);
       expect(shape2.classList.contains("is-matched")).toBe(true);

@@ -16,8 +16,8 @@ describe('Story 4-4: Match Animation (Smooth Snap into Silhouette)', () => {
     dom = new JSDOM(`<!DOCTYPE html><html><body></body></html>`);
     window = dom.window as unknown as Window & typeof globalThis;
     document = window.document;
-    global.window = window as any;
-    global.document = document as any;
+    globalThis.window = window as unknown as Window & typeof globalThis;
+    globalThis.document = document;
   });
 
   afterEach(() => {

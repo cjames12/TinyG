@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SHAPE_CATALOG, getShapeColor } from "./shapeCatalog";
+import { SHAPE_CATALOG } from "./shapeCatalog";
 
 /**
  * Calculate relative luminance per WCAG 2.1
@@ -58,7 +58,7 @@ describe("Story 3-3: Color Contrast & Visual Clarity", () => {
       console.table(contrastResults);
 
       // Assert all meet minimum
-      contrastResults.forEach(({ shape, ratio, passes }) => {
+      contrastResults.forEach(({ ratio, passes }) => {
         expect(passes).toBe(true);
         expect(ratio).toBeGreaterThanOrEqual(WCAG_GRAPHICS_MINIMUM);
       });
@@ -342,7 +342,7 @@ describe("Story 3-3: Color Contrast & Visual Clarity", () => {
       console.log(JSON.stringify(auditReport, null, 2));
 
       // Verify all shapes meet target
-      auditReport.shapes.forEach(({ id, meetsTargetStandard }) => {
+      auditReport.shapes.forEach(({ meetsTargetStandard }) => {
         expect(meetsTargetStandard).toBe(true);
       });
 

@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { createRound, selectShape, attemptMatch, type ShapeRound } from './shapeMatching';
-import { playFeedback } from './feedback';
-import { useGameStore, type GameState } from './gameStore';
+import { createRound, selectShape, attemptMatch } from './shapeMatching';
+import { useGameStore } from './gameStore';
 
 /**
  * Story 3-4: Error Recovery Without Penalty
@@ -268,7 +267,6 @@ describe('Story 3-4: Error Recovery Without Penalty', () => {
     it('should allow child to learn by trying different shapes after mismatch', () => {
       const round = createRound([], Math.random, 3);
       const shape1 = round.shapes[0];
-      const shape2 = round.shapes[1];
       const correctMatch = shape1;
       const wrongTarget = round.targets.find((t) => t !== shape1)!;
 
