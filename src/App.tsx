@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState, useRef } from "react";
-import { getShapeColor, getShapeLabel, type ShapeId } from "./game/shapeCatalog";
+import { getShapeColor, getShapeColorToken, getShapeLabel, type ShapeId } from "./game/shapeCatalog";
 import { playFeedback } from "./game/feedback";
 import { isRoundComplete, attemptMatch as attemptMatchLogic } from "./game/shapeMatching";
 import { useGameStore } from "./game/gameStore";
@@ -255,7 +255,7 @@ export default function App() {
                   }
                 }}
                 disabled={matched}
-                style={{ ...position, color: getShapeColor(item.shapeId), ...animationStyle }}
+                style={{ ...position, color: getShapeColorToken(item.shapeId), ...animationStyle }}
                 type="button"
               >
                 <ShapeArtwork shapeId={item.shapeId} className="shape-art" />
@@ -281,7 +281,7 @@ export default function App() {
               data-color={getShapeColor(item.shapeId)}
               disabled={matched}
               onClick={() => handleTargetTap(item.shapeId)}
-              style={matched ? { ...position, color: getShapeColor(item.shapeId) } : position}
+              style={matched ? { ...position, color: getShapeColorToken(item.shapeId) } : position}
               type="button"
             >
               <ShapeArtwork

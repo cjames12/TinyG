@@ -1,40 +1,40 @@
 .mute-toggle {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
   background: none;
   border: none;
-  font-size: 28px;
+  font-size: var(--font-size-large);
   cursor: pointer;
-  padding: 8px;
-  border-radius: 8px;
+  padding: var(--spacing-sm);
+  border-radius: var(--spacing-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s ease;
+  transition: background-color var(--duration-panel) ease;
   z-index: 999;
   line-height: 1;
 }
 
 .mute-toggle:hover {
-  background-color: rgba(0, 0, 0, 0.1);
+  background-color: var(--color-button-hover);
 }
 
 .mute-toggle:active {
-  background-color: rgba(0, 0, 0, 0.2);
+  background-color: var(--color-button-active);
 }
 
 .mute-toggle:focus-visible {
-  outline: 2px solid #4a90e2;
-  outline-offset: 2px;
-  border-radius: 8px;
+  outline: var(--focus-outline-width-small) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset-small);
+  border-radius: var(--radius-button);
 }
 
 @media (max-width: 768px) {
   .mute-toggle {
-    top: 8px;
-    right: 8px;
-    font-size: 24px;
-    padding: 6px;
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+    font-size: var(--font-size-medium);
+    padding: var(--spacing-icon-padding);
   }
 }

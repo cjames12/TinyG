@@ -31,3 +31,15 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
   summary: Replace literal-only timing assertions in story-4-2-visual-feedback-consistency.test.ts with checks against real constants (shake duration, sound length) or delete them.
   evidence: Tests like 'should maintain error feedback consistency' compare hard-coded numbers (400 >= 280) and cannot fail from app changes; pattern pre-dates this build.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Reconcile the planned shape palette with the existing game palette.
+  evidence: Architecture and UX specify colors that differ from current shapeCatalog values; Story 4-1 preserved the running palette by approved scope.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Resolve the planned shape palette's contrast shortfall against the game background.
+  evidence: Planned yellow #FDD835 on #FAFAFA does not meet the stated 3:1 graphics contrast target; this palette is not the current runtime catalog.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Ensure the mute and settings controls meet the 48px minimum touch-target size.
+  evidence: Existing desktop and mobile icon buttons render smaller than 48px; this predates the token migration and needs a focused accessibility change.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Keep the round-end celebration message at least 32px on narrow screens.
+  evidence: The existing mobile breakpoint allows a 28px minimum, below Story 4-6's 32px requirement; the current token migration preserves that responsive behavior.

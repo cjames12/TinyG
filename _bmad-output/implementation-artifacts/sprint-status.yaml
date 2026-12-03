@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-20-2026 18:57
-last_updated: 11-25-2026 15:05
+last_updated: 12-02-2026 11:03
 project: TinyG
 project_key: NOKEY
 tracking_system: file-system
@@ -63,7 +63,7 @@ development_status:
   epic-3-retrospective: optional
 
   epic-4: in-progress
-  4-1-design-tokens-system-colors-typography-spacing: backlog
+  4-1-design-tokens-system-colors-typography-spacing: review
   4-2-shape-components-with-visual-states: backlog
   4-3-silhouette-components-highlight-on-match: backlog
   4-4-match-animation-smooth-snap-into-silhouette: backlog

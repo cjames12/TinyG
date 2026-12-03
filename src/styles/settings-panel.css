@@ -4,13 +4,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: var(--color-settings-overlay);
   display: flex;
   align-items: center;
   justify-content: flex-end;
   z-index: 1000;
   pointer-events: auto;
-  animation: fadeIn 0.2s ease;
+  animation: fadeIn var(--duration-panel) ease;
 }
 
 @keyframes fadeIn {
@@ -23,14 +23,14 @@
 }
 
 .settings-panel {
-  background: white;
+  background: var(--color-white);
   width: 100%;
   max-width: 320px;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.15);
-  animation: slideIn 0.3s ease;
+  box-shadow: -2px 0 var(--spacing-sm) var(--color-settings-shadow);
+  animation: slideIn var(--duration-fast) ease;
   pointer-events: auto;
 }
 
@@ -47,41 +47,41 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px;
-  border-bottom: 1px solid #e0e0e0;
-  background-color: #f9f9f9;
+  padding: var(--spacing-panel);
+  border-bottom: var(--spacing-3xs) solid var(--color-settings-border);
+  background-color: var(--color-settings-header);
 }
 
 .settings-header h2 {
   margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-  color: #333;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-semi-bold);
+  color: var(--color-neutral-800);
 }
 
 .settings-close {
   background: none;
   border: none;
-  font-size: 24px;
+  font-size: var(--font-size-medium);
   cursor: pointer;
-  padding: 4px 8px;
-  color: #666;
-  transition: color 0.2s ease;
-  border-radius: 4px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-neutral-700);
+  transition: color var(--duration-panel) ease;
+  border-radius: var(--radius-small);
 }
 
 .settings-close:hover {
-  color: #000;
-  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--color-neutral-900);
+  background-color: var(--color-settings-hover);
 }
 
 .settings-close:focus-visible {
-  outline: 2px solid #4a90e2;
-  outline-offset: 2px;
+  outline: var(--focus-outline-width-small) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset-small);
 }
 
 .settings-content {
-  padding: 20px;
+  padding: var(--spacing-panel);
   flex: 1;
   overflow-y: auto;
 }
@@ -90,8 +90,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid #f0f0f0;
+  padding: var(--spacing-row-vertical) 0;
+  border-bottom: var(--spacing-3xs) solid var(--color-settings-separator);
 }
 
 .settings-item:last-child {
@@ -99,16 +99,16 @@
 }
 
 .settings-label {
-  font-size: 16px;
-  font-weight: 500;
-  color: #333;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-800);
 }
 
 /* Adjust mute toggle positioning inside settings panel */
 .settings-item .mute-toggle {
   position: static;
-  font-size: 24px;
-  padding: 6px;
+  font-size: var(--font-size-medium);
+  padding: var(--spacing-icon-padding);
   top: auto;
   right: auto;
 }
@@ -119,10 +119,10 @@
   }
 
   .settings-header {
-    padding: 16px;
+    padding: var(--spacing-md);
   }
 
   .settings-content {
-    padding: 16px;
+    padding: var(--spacing-md);
   }
 }

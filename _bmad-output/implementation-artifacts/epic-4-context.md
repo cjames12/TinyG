@@ -4,7 +4,7 @@
 
 ## Goal
 
-Game has a cohesive, friendly visual identity with consistent design tokens, smooth animations, and celebratory feedback that feels delightful to 4-year-olds. This epic establishes the visual foundation: reusable color, typography, and spacing tokens; shape and silhouette components with clear interactive states; smooth match animations; and celebratory messaging for round completion. All animations target 60 FPS with easing curves tuned for a playful, responsive feel.
+Game has a cohesive, friendly visual identity with consistent design tokens, smooth animations, and celebratory feedback that feels delightful to a 4-year-old.
 
 ## Stories
 
@@ -18,86 +18,72 @@ Game has a cohesive, friendly visual identity with consistent design tokens, smo
 
 ## Requirements & Constraints
 
-**Color & Typography (from UX-DR1–2, FR20–21):**
-- 8 primary shape colors: Red, Blue, Yellow, Green, Purple, Pink, Orange, Teal (distinct by silhouette)
-- Typography: Quicksand/Rubik fonts; display (32px), body (16px), small (12px)
-- Shapes are colorful (not grayscale), minimum 48px for touch, 10–15% border radius (e.g., 24px)
-- High contrast for 4-year-old visibility
+**Identity & Tokens (FR20–21, FR8, UX-DR1–6):**
+- Use a consistent palette: Red (#EF5350), Blue (#42A5F5), Yellow (#FDD835), Green (#66BB6A), Purple (#AB47BC), Pink (#F48FB1), Orange (#FFA726), and Teal (#4DB6AC).
+- Background is very light gray (#FAFAFA); high-contrast dark/charcoal silhouettes provide clear targets.
+- Typography uses Quicksand/Rubik: display 32px, body 16px, and small 12px. Round-end copy is at least 32px and friendly.
+- Spacing uses 4px, 8px, 16px, 24px, and 32px scales.
+- Rounded shapes should feel friendly; shape corners or SVG treatment are intentionally soft. Selection uses the warm golden glow (#FFD54F).
+- Keep the visual language uncluttered: no visual noise, and every element should serve the interaction.
 
-**Spacing & Layout (from UX-DR3):**
-- Spacing scale: xs (4px), sm (8px), md (16px), lg (24px), xl (32px)
-- Touch targets minimum 48 CSS pixels on all screen sizes
-- 8–12px spacing between targets
+**Interactive States & Feedback (FR8, FR23–24):**
+- Shapes need clear idle, selected, matching, matched, and recovery states.
+- Selection is immediate and obvious: glow plus slight scale-up is preferred; it must remain visible until the selected shape changes or a matching attempt occurs.
+- On a match, the shape moves smoothly into its silhouette, the origin fades, and the silhouette becomes filled or highlighted with the shape color.
+- A matched silhouette remains visible after the match.
+- On a mismatch, the silhouette provides a gentle 300–500ms shake/pulse with a small 5–10px amplitude, while the shape recovers to its origin and remains retryable.
 
-**Animation Timing & Easing (from UX-DR4–6, FR5, FR23–24):**
-- Match animation: 0.3–0.5 seconds, smooth cubic-bezier easing (no linear)
-- Mismatch shake: 300–500ms, small amplitude (5–10px)
-- Round-end message: displays 1–2 seconds, fades smoothly
-- All animations run at 60 FPS without stuttering
-- No time pressure during play (FR29)
+**Motion & Performance:**
+- Match motion lasts approximately 300–500ms with smooth cubic-bezier easing, without bouncing or overshooting in the primary match path.
+- Origin fade and mismatch recovery are similarly brief and smooth.
+- Target 60 FPS and avoid stuttering or tap lag. GPU-friendly transform and opacity changes are preferred to layout thrashing.
+- Tap-to-feedback latency is required to remain under 100ms.
+- The game stays free of time pressure.
 
-**Visual Feedback & States (from FR8, FR23–24):**
-- On match: selected shape snaps to silhouette with smooth animation; silhouette fills with shape color; original shape fades over 0.3–0.5s
-- On mismatch: silhouette shakes/pulses for 300–500ms; shape returns to original position
-- Selected shape: visual cue (glow, scale-up 1.1x, or border); instant, no animation delay
+**Round Completion & Celebration (FR16, UX-DR25):**
+- When all shapes are matched, show “Great job!” or equivalent simple celebratory copy centered on screen.
+- The message is vibrant, lasts 1–2 seconds, and fades smoothly without blocking shapes or disrupting the next-round transition.
+- Confetti, sparkle particles, and animated character traits are Phase 2 concepts, not Phase 1 requirements.
 
-**Celebration & Round Completion (from FR16, UX-DR25):**
-- Round-end message: "Great job!" centered, 32px+ font, vibrant color, 1–2 second display, smooth fade
-- Message non-intrusive (doesn't block shape view)
-
-**Mute Toggle & Settings (from FR25, UX-DR9):**
-- Toggle visible in top-right corner (icon or label) and optional settings panel
-- Mute state syncs across locations
-- When muted: sounds silent, visual feedback still works
-- Persist mute state during session
+**Controls & Accessibility:**
+- A mute control is parent-facing and available in the top-right play view and optionally through a settings panel. Both locations represent the same mute state.
+- Muting suppresses audio while preserving every visual state and feedback cue.
+- Interactive targets remain at least 48 CSS pixels with adequate spacing. Shape and silhouette visuals maintain at least 3:1 graphic contrast and do not rely on color alone.
+- The design provides audio and visual feedback; mute control is independent of visual feedback.
 
 ## Technical Decisions
 
-**Design Token Storage (AR5, AR6, AR10):**
-- Tokens defined in `design-tokens.ts` (TypeScript) or CSS custom properties (`:root` in globals)
-- All components reference tokens, never hardcoded values
-- Tokens include colors, typography sizes, spacing scale, animation durations, easing curves
+**Token and Styling Approach:**
+- Define reusable tokens for colors, typography, spacing, radii, durations, and easing.
+- Store tokens centrally and reference them from components; do not duplicate visual constants across the UI.
+- CSS Modules provide scoped styling, while Framer Motion is appropriate for coordinated movement and CSS keyframes are suitable for fast local effects.
 
-**Component Architecture (AR2, AR4, AR10):**
-- React components for shapes and silhouettes with TypeScript
-- CSS Modules for scoped, design-token-driven styling
-- Framer Motion for complex choreography (match snap, celebration)
-- CSS @keyframes for simple, performant animations (shake, fade)
+**Motion Strategy:**
+- Use a smooth cubic-bezier curve for match and visual transitions.
+- Separate fast mismatch feedback from longer match choreography so feedback remains immediate.
+- Preserve transform and opacity behavior across responsive breakpoints.
 
-**Animation Performance (AR4, NFR3, NFR4):**
-- Hybrid approach: CSS for fast, 60 FPS baseline animations; Framer Motion for orchestrated sequences
-- GPU acceleration via `will-change` and `transform`-based animations
-- No JavaScript-driven pixel-by-pixel updates (pure CSS/Framer Motion)
-- Bundle size target: <500 KB gzipped (design system adds ~20–30 KB)
+**Component and State Scope:**
+- Shape and silhouette components expose visual state rather than embedding round or matching rules.
+- Selection, matched, feedback, and mute state belong to the shared game state but are reflected through component props.
+- The settings panel may overlay the play view without interrupting gameplay.
 
-**State Management (AR3):**
-- Zustand store tracks: selected shape, matched shapes, feedback state, mute toggle
-- Atomic updates prevent race conditions
-- Mute state persists via sessionStorage (session-based, no cross-session persistence)
+**Session Behavior:**
+- Mute state is needed for the current game session and synchronized between control locations.
+- No cross-session audio preference is specified as a Phase 1 requirement.
 
-**Accessibility (FR22, FR29–30, NFR9–10):**
-- Selection cue instant (no animation delay) for tactile feedback
-- Color contrast ≥3:1 for shapes/silhouettes vs. background
-- Multi-modal feedback: visual (glow, color fill) + audio (success/error sounds)
-- No time pressure; child controls interaction pace
-- Mute toggle works independently of visual feedback
+## UX & Interaction Patterns
+
+- Idle shapes are calm and readable; selection adds instant glow and scale.
+- A successful match reads as one continuous action: shape snaps, origin fades, silhouette fills, and the child continues.
+- A mismatch reads as a gentle correction: silhouette shakes, shape returns, selection remains available, and the child can retry immediately.
+- Round completion celebrates briefly, then play resumes automatically.
+- Settings and audio controls remain secondary and unobtrusive but are easy for a parent to access.
+- The overall tone is playful, warm, encouraging, and non-punitive.
 
 ## Cross-Story Dependencies
 
-- **Story 4-1 → Stories 4-2 to 4-7:** All component stories depend on tokens being defined first
-- **Story 4-2 → Story 4-4 & 4-5:** Shape component visual states (selected, matching) used in match/mismatch animations
-- **Story 4-3 → Story 4-5:** Silhouette shake/pulse animation uses silhouette component
-- **Story 4-4 & 4-5 → Story 4-6:** Match and mismatch animations complete before celebration message triggers
-- **Story 4-7 (Mute) → Epic 5:** Mute toggle implementation used by audio feedback system in next epic
-
-## Context from Prior Stories (Epics 1–3)
-
-**Epic 1 & 2 Completed:** Core gameplay (selection, matching, deselection, rounds) is fully functional with 300+ passing tests. Shape board is populated, matches work, game state machine is solid.
-
-**Epic 3 Completed:** Responsive design, accessibility, multi-modal feedback, and no time pressure fully verified. Touch targets 48px+, color contrast 3:1+, audio/visual feedback synchronized.
-
-**Current State:**
-- Stories 4-1 & 4-2 (Design Tokens, Shape Components) are complete with 66 passing tests
-- Stories 4-3 through 4-7 are ready for implementation
-- Dev server running, 502/512 tests passing (pre-existing App.test.tsx issues unrelated to this epic)
-- Production bundle: 234.75 KB gzipped
+- The token system is the visual foundation for shape, silhouette, feedback, and settings components.
+- Shape states and silhouette states connect the visual system to the match and mismatch flows.
+- Round-completion messaging depends on the round-complete state already established by the gameplay epics.
+- Mute controls provide the visual parent-facing surface consumed by the audio system.
