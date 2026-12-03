@@ -1,8 +1,11 @@
-import { type ReactNode, useEffect, useState } from "react";
-import { getShapeColor, getShapeLabel, type ShapeId } from "./game/shapeCatalog";
-import { playFeedback, vibrateForMismatch, vibrateForSuccess } from "./game/feedback";
+import { type ReactNode, useEffect, useState, useRef } from "react";
+import { getShapeColor, getShapeColorToken, getShapeLabel, type ShapeId } from "./game/shapeCatalog";
+import { playFeedback } from "./game/feedback";
 import { isRoundComplete, attemptMatch as attemptMatchLogic } from "./game/shapeMatching";
 import { useGameStore } from "./game/gameStore";
+import CelebrationMessage from "./components/CelebrationMessage";
+import MuteToggle from "./components/MuteToggle";
+import SettingsPanel from "./components/SettingsPanel";
 import "./silhouette-tokens.css";
 import "./App.css";
 
@@ -80,6 +83,7 @@ function ShapeArtwork({
 export default function App() {
   const store = useGameStore();
   const [showCelebration, setShowCelebration] = useState(false);
+  const celebrationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   if (!store.round) {
     return null;
@@ -100,12 +104,23 @@ export default function App() {
     }
 
     setShowCelebration(true);
-    const timer = setTimeout(() => {
+    
+    // Clear any existing timeout
+    if (celebrationTimeoutRef.current) {
+      clearTimeout(celebrationTimeoutRef.current);
+    }
+
+    // Set timeout to advance to next round after 1.5 seconds
+    celebrationTimeoutRef.current = setTimeout(() => {
       store.advanceToNextRound();
       setShowCelebration(false);
     }, 1500); // 1.5 seconds
 
-    return () => clearTimeout(timer);
+    return () => {
+      if (celebrationTimeoutRef.current) {
+        clearTimeout(celebrationTimeoutRef.current);
+      }
+    };
   }, [complete, store]);
 
   function handleTargetTap(shapeId: ShapeId): void {
@@ -126,7 +141,6 @@ export default function App() {
       store.attemptMatch(shapeId);
       store.setFeedbackAnnouncement(`${getShapeLabel(shapeId)} matched.`);
       playFeedback("correct");
-      vibrateForSuccess();
 
       // Trigger celebration animation at target button location
       const targetElement = document.querySelector(
@@ -138,13 +152,12 @@ export default function App() {
 
       setTimeout(() => {
         store.removeAnimatingShape(shapeId);
-      }, 500);
+      }, 400);
     } else if (attempt.result === "mismatch") {
       store.addShakingTarget(shapeId);
       store.attemptMatch(shapeId);
       store.setFeedbackAnnouncement("Not a match. Try a different silhouette.");
       playFeedback("mismatch");
-      vibrateForMismatch();
 
       setTimeout(() => {
         store.removeShakingTarget(shapeId);
@@ -154,6 +167,17 @@ export default function App() {
 
   return (
     <main className="app-shell">
+      <MuteToggle />
+      <button
+        className="settings-icon"
+        onClick={() => store.toggleSettings()}
+        aria-label="Open settings"
+        type="button"
+      >
+        ⚙️
+      </button>
+      <SettingsPanel />
+      
       <header className="page-header">
         <h1>Shape Sorter</h1>
         <div
@@ -185,16 +209,28 @@ export default function App() {
             top: `${item.position.y}%`,
           };
           
+          let animationStyle: Record<string, string> = {};
+          
           if (item.kind === "shape" && matched) {
             // Find the target position for this shape
             const targetItem = store.round.boardItems.find(
               (bi) => bi.kind === "target" && bi.shapeId === item.shapeId
             );
             if (targetItem) {
+              // Calculate delta: (current position - target position) as percentage
+              const deltaX = item.position.x - targetItem.position.x;
+              const deltaY = item.position.y - targetItem.position.y;
+              
               position = {
                 left: `${targetItem.position.x}%`,
                 top: `${targetItem.position.y}%`,
               };
+              
+              // Apply delta as CSS custom properties for animation
+              animationStyle = {
+                '--delta-x': `${deltaX}%`,
+                '--delta-y': `${deltaY}%`,
+              } as Record<string, string>;
             }
           }
 
@@ -219,7 +255,7 @@ export default function App() {
                   }
                 }}
                 disabled={matched}
-                style={{ ...position, color: getShapeColor(item.shapeId) }}
+                style={{ ...position, color: getShapeColorToken(item.shapeId), ...animationStyle }}
                 type="button"
               >
                 <ShapeArtwork shapeId={item.shapeId} className="shape-art" />
@@ -245,7 +281,7 @@ export default function App() {
               data-color={getShapeColor(item.shapeId)}
               disabled={matched}
               onClick={() => handleTargetTap(item.shapeId)}
-              style={matched ? { ...position, color: getShapeColor(item.shapeId) } : position}
+              style={matched ? { ...position, color: getShapeColorToken(item.shapeId) } : position}
               type="button"
             >
               <ShapeArtwork
@@ -268,11 +304,7 @@ export default function App() {
                 : `${store.round.matchedShapes.length} of ${store.round.shapes.length} pairs matched.`)}
       </p>
 
-      {showCelebration && (
-        <div className="celebration-overlay" aria-hidden="false">
-          <div className="celebration-message">Great job!</div>
-        </div>
-      )}
+      {showCelebration && <CelebrationMessage show={showCelebration} />}
     </main>
   );
 }

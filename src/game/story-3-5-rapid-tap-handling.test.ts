@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { createRound, selectShape, attemptMatch, type ShapeRound } from './shapeMatching';
 import { useGameStore } from './gameStore';
 
@@ -124,8 +124,6 @@ describe('Story 3-5: Rapid Tap Handling & Accidental Tap Recovery', () => {
     it('should allow tapping a silhouette when shape is selected', () => {
       const shape = round.shapes[0];
       // Find the target that matches this shape
-      const targetIndex = round.targets.indexOf(shape);
-      
       round = selectShape(round, shape);
       const result = attemptMatch(round, shape);
 
@@ -270,7 +268,6 @@ describe('Story 3-5: Rapid Tap Handling & Accidental Tap Recovery', () => {
       const store = useGameStore.getState();
       const shapeId = store.round.shapes[0];
 
-      const initialState = useGameStore.getState().state;
       store.addAnimatingShape(shapeId);
       
       // Animation state tracking
@@ -379,7 +376,6 @@ describe('Story 3-5: Rapid Tap Handling & Accidental Tap Recovery', () => {
     it('should not corrupt store state with rapid Store updates', () => {
       const store = useGameStore.getState();
       const shape = store.round.shapes[0];
-      const target = store.round.targets[0];
 
       // Rapid store mutations
       store.selectShape(shape);

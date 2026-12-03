@@ -24,11 +24,11 @@ FR3: Selection persists until a matching attempt is made or a new shape is selec
 FR4: Child can tap a silhouette to attempt a match; system compares selected shape to tapped silhouette
 FR5: On successful match, selected shape snaps/locks to the silhouette position with smooth animation (0.3–0.5s)
 FR6: On successful match, success sound plays (cheerful, short, loud enough for 4-year-olds)
-FR7: On successful match, device vibration triggers (medium intensity, 100–150ms)
+FR7: [REMOVED 2026-11-24] ~~On successful match, device vibration triggers~~ — no device vibration
 FR8: On successful match, original shape location fades/disappears over 0.3–0.5 seconds (visual cause-and-effect)
 FR9: On successful match, selected shape is deselected and child is ready to match the next shape
 FR10: On mismatch, error sound plays (distinct from success, not scary)
-FR11: On mismatch, device vibration triggers (gentler/different from success, 50–100ms)
+FR11: [REMOVED 2026-11-24] ~~On mismatch, device vibration triggers~~ — silhouette shake (FR12) is the primary mismatch cue
 FR12: On mismatch, silhouette position briefly shakes/pulses to indicate rejection
 FR13: On mismatch, selected shape returns to original position (undo behavior)
 FR14: On mismatch, selected shape remains selected for immediate retry or new selection
@@ -47,7 +47,7 @@ FR26: Game is fully playable on phone (375px), tablet (768px), and desktop (1024
 FR27: Touch targets are at least 48 CSS pixels on all screen sizes with 8–12px spacing between targets
 FR28: Layout adapts without breaking spacing or accessibility across all screen sizes
 FR29: No time pressure on player; child can take as long as needed to tap
-FR30: Clear, immediate feedback for all actions (visual, audio, haptic combined)
+FR30: Clear, immediate feedback for all actions (visual and audio combined)
 FR31: Errors are recoverable without punishment; mismatch returns shape to start position
 FR32: Accidental taps on silhouettes return shape to start (no penalty)
 FR33: Rapid taps on shapes are handled gracefully (no double-selection bugs)
@@ -64,14 +64,14 @@ NFR6: No backend server required for Phase 1 (fully client-side)
 NFR7: No persistent storage in Phase 1 (session-based only)
 NFR8: No data collection, analytics, or tracking
 NFR9: Color contrast for shapes and silhouettes is at least 3:1 against background
-NFR10: All critical feedback delivered via sound + vibration + visual (not sound alone)
+NFR10: All critical feedback delivered via sound + visual (never sound alone)
 NFR11: Sounds are not startling or harmful to hearing
 NFR12: Success sound: 0.5–1 second, cheerful, bright, game-like tone
 NFR13: Mismatch sound: 0.3–0.5 seconds, gentle, slightly descending, not scary
-NFR14: Success vibration: 100–150ms, medium intensity
-NFR15: Mismatch vibration: 50–100ms, slightly lighter intensity, distinct from success
+NFR14: [REMOVED 2026-11-24] ~~Success vibration~~
+NFR15: [REMOVED 2026-11-24] ~~Mismatch vibration~~
 NFR16: Game is single-player, session-based (no multi-player or account sync)
-NFR17: Mute option is device-dependent (iOS/Android; web API fallback for browsers)
+NFR17: Mute option controls all game audio across browsers/devices
 
 ### Architectural Requirements (11 total)
 
@@ -115,16 +115,16 @@ UX-DR23: Implement background: very light gray (#FAFAFA), uncluttered, calm visu
 UX-DR24: Implement rounded corners on all shapes (10–15% of shape size) for friendlier appearance
 UX-DR25: Create Settings Panel component: collapsible, overlay on Play Screen, top-right corner access, includes Mute toggle and sync state with Play Screen
 
-## Total Requirements: 87
+## Total Requirements: 87 (83 active, 4 removed — see Sprint Change Proposal 2026-11-25)
 
 ---
 
 ## Epic List (APPROVED)
 
 ### Epic 1: Shape Matching Interaction Core
-Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound, vibration, and animation.
-**FRs covered:** FR2, FR3, FR4, FR5, FR6, FR7, FR10, FR11, FR12, FR13, FR14, FR22
-**NFRs covered:** NFR2, NFR10, NFR12–15
+Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound and animation.
+**FRs covered:** FR2, FR3, FR4, FR5, FR6, FR10, FR12, FR13, FR14, FR22
+**NFRs covered:** NFR2, NFR10, NFR12, NFR13
 **UX-DRs covered:** UX-DR7, UX-DR8, UX-DR11, UX-DR14, UX-DR15, UX-DR16
 **Tech Stack:** Zustand (state machine), Touch Events API, Framer Motion (match animation), CSS Modules (mismatch shake)
 
@@ -148,11 +148,11 @@ Game has a cohesive, friendly visual identity with consistent design tokens, smo
 **UX-DRs covered:** UX-DR1–UX-DR6, UX-DR9, UX-DR13, UX-DR17, UX-DR25
 **Tech Stack:** Design tokens (colors, typography, spacing, easing), Shape SVG components, Framer Motion (celebration), Settings Panel
 
-### Epic 5: Audio & Haptic Feedback System
-Child receives distinct, non-scary audio and haptic feedback for all actions (success vs. mismatch sounds, vibration patterns), with parent-controllable mute toggle.
+### Epic 5: Audio Feedback System
+Child receives distinct, non-scary audio feedback for all actions (success vs. mismatch sounds), with parent-controllable mute toggle.
 **FRs covered:** FR6, FR10, FR25
-**NFRs covered:** NFR11–17
-**Tech Stack:** Web Audio API, Vibration API, Zustand (mute state), Mobile device compatibility fallback
+**NFRs covered:** NFR11–13, NFR16–17
+**Tech Stack:** Web Audio API, Zustand (mute state), browser compatibility fallback
 
 ### Epic 6: Performance, Build & Deployment
 Game loads fast (<2s), runs smoothly (60 FPS), works offline, and is production-ready with <500 KB bundle size.
@@ -175,11 +175,11 @@ FR3: Epic 1 - Selection persistence
 FR4: Epic 1 - Silhouette tap detection
 FR5: Epic 1 - Match animation (snap)
 FR6: Epic 5 - Success sound
-FR7: Epic 5 - Success vibration
+FR7: — (removed 2026-11-24)
 FR8: Epic 4 - Shape fading visual
 FR9: Epic 2 - Deselect after match
 FR10: Epic 5 - Mismatch sound
-FR11: Epic 5 - Mismatch vibration
+FR11: — (removed 2026-11-24)
 FR12: Epic 1 - Silhouette shake/pulse
 FR13: Epic 1 - Mismatch recovery (shape return)
 FR14: Epic 1 - Selection remains after mismatch
@@ -212,7 +212,7 @@ FR34: Epic 3 - Shape switching smoothly
 
 ## EPIC 1: Shape Matching Interaction Core
 
-Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound, vibration, and animation.
+Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound and animation.
 
 ### Story 1.1: Shape Selection & Visual Cue
 
@@ -233,7 +233,7 @@ So that I know which shape I've selected.
 ### Story 1.2: Silhouette Tap Detection & Success Feedback
 
 As a child,
-I want to tap a silhouette and see the selected shape snap into place with sound and vibration,
+I want to tap a silhouette and see the selected shape snap into place with a success sound,
 So that I feel the success immediately.
 
 **Acceptance Criteria:**
@@ -242,7 +242,7 @@ So that I feel the success immediately.
 **When** the child taps a silhouette that matches the selected shape
 **Then** the shape animates smoothly to the silhouette position (0.3–0.5s, cubic-bezier easing)
 **And** a success sound plays (cheerful, 0.5–1s duration)
-**And** the device vibrates (100–150ms, medium intensity)
+**And** no device vibration is triggered
 **And** tap-to-feedback latency is <100ms
 **And** the shape remains locked in the silhouette position (not returnable)
 
@@ -258,7 +258,7 @@ So that I can try again without penalty.
 **When** the child taps a silhouette that does NOT match the selected shape
 **Then** the silhouette briefly shakes/pulses for 300–500ms (visual rejection)
 **And** an error sound plays (gentle, 0.3–0.5s, descending tone, not scary)
-**And** the device vibrates (50–100ms, lighter intensity, distinct from success)
+**And** no device vibration is triggered (silhouette shake is the primary rejection cue)
 **And** the shape smoothly returns to its original position (CSS transition, 300ms)
 **And** the shape remains selected for immediate retry
 **And** tap-to-feedback latency is <300ms
@@ -458,7 +458,8 @@ So that mistakes don't make me sad.
 **Given** a mismatch occurs
 **When** the shape returns to its original position
 **Then** no penalty is applied (no score lost, no "try again" message that feels punitive)
-**And** error sound and vibration are gentle and non-scary
+**And** error sound is gentle and non-scary
+**And** silhouette shake provides visual feedback (no vibration)
 **And** shape remains selected for immediate retry
 **And** child can keep playing without frustration
 
@@ -477,10 +478,10 @@ So that my enthusiasm doesn't cause bugs.
 **And** rapid switching between shapes works smoothly
 **And** no race conditions or state corruption occurs
 
-### Story 3.6: Multi-Modal Feedback (Sound + Vibration + Visual)
+### Story 3.6: Multi-Modal Feedback (Sound + Visual)
 
 As a child,
-I want to feel the game respond with sound AND vibration AND visual feedback at the same time,
+I want to feel the game respond with sound AND visual feedback every time,
 So that I know something happened.
 
 **Acceptance Criteria:**
@@ -489,9 +490,9 @@ So that I know something happened.
 **When** feedback is delivered
 **Then** visual feedback appears (animation, glow, shake, fade)
 **And** audio feedback plays (success or error sound)
-**And** haptic feedback triggers (vibration)
-**And** all three happen simultaneously (within 100ms of each other)
+**And** both happen simultaneously (within 100ms of each other)
 **And** feedback is never audio-only (accessible to deaf children)
+**And** visual feedback is prominent (shake, colors, animations)
 
 ### Story 3.7: No Time Pressure or Scoring
 
@@ -629,14 +630,14 @@ So that I can control the game's audio without complicated menus.
 **And** toggle syncs state between both locations
 **And** mute state persists during the session
 **And** when muted, all sounds are silent (success, error, etc.)
-**And** visual and haptic feedback still work (not muted)
+**And** visual feedback still works (not muted)
 **And** Settings Panel can be opened/closed without interrupting gameplay
 
 ---
 
-## EPIC 5: Audio & Haptic Feedback System
+## EPIC 5: Audio Feedback System
 
-Child receives distinct, non-scary audio and haptic feedback for all actions with parent-controllable mute toggle.
+Child receives distinct, non-scary audio feedback for all actions with parent-controllable mute toggle.
 
 ### Story 5.1: Success Sound Implementation
 
@@ -672,39 +673,7 @@ So that I know I need to try again (without feeling bad).
 **And** sound plays only if mute toggle is OFF
 **And** sound file is optimized (small file size)
 
-### Story 5.3: Vibration on Success
-
-As a child,
-I want to feel the device vibrate when I make a match,
-So that I feel the success in my hands.
-
-**Acceptance Criteria:**
-
-**Given** a successful match occurs
-**When** feedback is triggered
-**Then** device vibrates (100–150ms duration)
-**And** intensity is medium (child should notice, not be startled)
-**And** vibration pattern is consistent across rounds
-**And** vibration works on iOS (via Haptic API) and Android (Vibration API)
-**And** vibration gracefully fails on devices without Vibration support (no error thrown)
-
-### Story 5.4: Vibration on Mismatch (Distinct Pattern)
-
-As a child,
-I want to feel a gentler vibration when my match is wrong,
-So that I know it's different from success.
-
-**Acceptance Criteria:**
-
-**Given** a mismatch occurs
-**When** feedback is triggered
-**Then** device vibrates (50–100ms duration)
-**And** intensity is lighter than success vibration (distinct, not punitive)
-**And** vibration is noticeably different from success (shorter or lighter feel)
-**And** vibration works across iOS and Android
-**And** vibration is optional for child comfort (can be disabled via mute, future feature)
-
-### Story 5.5: Mute Toggle State Management
+### Story 5.3: Mute Toggle State Management
 
 As a parent,
 I want to toggle mute and have it persist and control all sounds,
@@ -716,11 +685,11 @@ So that I can quickly silence the game.
 **When** mute is turned ON
 **Then** all sounds are silenced (success, error, etc.)
 **And** mute state is stored in Zustand (observable)
-**And** visual and haptic feedback still work (only audio is muted)
+**And** visual feedback still works (only audio is muted)
 **And** toggle position clearly indicates mute state (icon: speaker on/off)
 **And** toggle remains in selected state during session
 
-### Story 5.6: Audio Asset Management
+### Story 5.4: Audio Asset Management
 
 As a developer,
 I want all audio files to be properly imported and managed,
@@ -878,7 +847,8 @@ So that component interactions work correctly.
 **And** state updates trigger correct component re-renders
 **And** selection, matching, feedback all work in integrated tests
 **And** test coverage is >70% for components
-**And** mocking is used for Web Audio API and Vibration API
+**And** mocking is used for Web Audio API
+**And** a test asserts navigator.vibrate is never called on match or mismatch
 
 ### Story 7.3: Playwright E2E Tests (Full Gameplay)
 
@@ -892,8 +862,8 @@ So that I can verify the full experience works.
 **When** Playwright tests run
 **Then** tests cover full gameplay scenarios:
   - Child taps shape → shape selected (glow visible)
-  - Child taps matching silhouette → shape snaps in, sound plays, vibration triggers
-  - Child taps mismatched silhouette → shape returns, error sound plays
+  - Child taps matching silhouette → shape snaps in, sound plays
+  - Child taps mismatched silhouette → silhouette shakes, shape returns, error sound plays
   - Child completes a full round → celebration message appears → new round starts
   - Mute toggle works (sounds silent, visual feedback still works)
   - Responsive breakpoints work (phone, tablet, desktop)
@@ -937,7 +907,7 @@ So that all children have a consistent experience.
   - Safari (iOS), Chrome (Android), Chrome/Firefox (Desktop)
 **And** gameplay works identically on all combinations
 **And** touch events register correctly on all devices
-**And** audio/vibration work on iOS and Android
+**And** audio works on iOS and Android
 
 ### Story 7.6: Quality Gate & Traceability Matrix
 

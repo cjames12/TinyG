@@ -1,14 +1,12 @@
 :root {
-  font-family: "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
-  color: #3a3550;
-  background: #FAFAFA;
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  color: var(--color-ink);
+  background: var(--color-background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  --ink: #3a3550;
-  --purple: #7657c7;
 }
 
 * {
@@ -19,9 +17,9 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(circle at 8% 12%, #f5f0ff 0, transparent 22rem),
-    radial-gradient(circle at 95% 82%, #fff0f5 0, transparent 24rem),
-    #FAFAFA;
+    radial-gradient(circle at 8% 12%, var(--color-background-purple-tint) 0, transparent 22rem),
+    radial-gradient(circle at 95% 82%, var(--color-background-pink-tint) 0, transparent 24rem),
+    var(--color-background);
 }
 
 button {
@@ -29,8 +27,8 @@ button {
 }
 
 button:focus-visible {
-  outline: 4px solid #34276d;
-  outline-offset: 3px;
+  outline: var(--focus-outline-width) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset);
 }
 
 .app-shell {
@@ -41,41 +39,41 @@ button:focus-visible {
   min-height: 100dvh;
   flex-direction: column;
   margin: 0 auto;
-  padding: clamp(0.5rem, 2vw, 1.5rem);
+  padding: clamp(var(--spacing-app-min), 2vw, var(--spacing-app-max));
 }
 
 .page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.25rem clamp(0.25rem, 1vw, 0.75rem) 0.5rem;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xs) clamp(var(--spacing-xs), 1vw, var(--spacing-header-max)) var(--spacing-sm);
 }
 
 h1 {
   margin: 0;
-  color: var(--ink);
-  font-size: clamp(1.35rem, 5vw, 2.4rem);
+  color: var(--color-ink);
+  font-size: clamp(var(--font-size-title-min), 5vw, var(--font-size-title-max));
   line-height: 1.1;
 }
 
 .progress-indicator {
   display: flex;
   flex: 0 0 auto;
-  gap: clamp(0.25rem, 1vw, 0.5rem);
+  gap: clamp(var(--spacing-xs), 1vw, var(--spacing-sm));
 }
 
 .progress-dot {
   width: clamp(0.65rem, 2vw, 0.85rem);
   aspect-ratio: 1;
-  border: 2px solid #776c89;
+  border: 2px solid var(--color-progress-border);
   border-radius: 50%;
-  background: #ffffffb3;
+  background: var(--color-transparent-white-70);
 }
 
 .progress-dot.is-filled {
-  border-color: #326f4e;
-  background: #326f4e;
+  border-color: var(--color-progress);
+  background: var(--color-progress);
 }
 
 .playfield {
@@ -93,19 +91,19 @@ h1 {
   min-height: 48px;
   aspect-ratio: 1;
   place-items: center;
-  padding: 0.3rem;
+  padding: var(--spacing-board-padding);
   border: 3px solid transparent;
-  border-radius: 1rem;
+  border-radius: var(--radius-board);
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
   transform: translate(-50%, -50%);
   transition:
-    transform 140ms ease,
-    background-color 140ms ease,
-    border-color 140ms ease,
-    filter 140ms ease,
-    opacity 140ms ease;
+    transform var(--duration-interaction) ease,
+    background-color var(--duration-interaction) ease,
+    border-color var(--duration-interaction) ease,
+    filter var(--duration-interaction) ease,
+    opacity var(--duration-interaction) ease;
 }
 
 .board-button:not(:disabled):active {
@@ -113,16 +111,16 @@ h1 {
 }
 
 .shape-button:not(:disabled):not(.is-selected):hover {
-  background: #ffffff80;
+  background: var(--color-transparent-white-50);
 }
 
 .shape-button.is-selected {
   z-index: 1;
   transform: translate(-50%, calc(-50% - 6px)) scale(1.12);
-  border-color: #FFD54F;
-  border-width: 3px;
+  border-color: var(--color-selection);
+  border-width: var(--border-shape);
   background: transparent;
-  filter: drop-shadow(0 0 12px rgba(255, 213, 79, 0.8)) drop-shadow(0 0 24px rgba(255, 213, 79, 0.4));
+  filter: drop-shadow(0 0 var(--spacing-sm-plus) rgba(var(--color-selection-rgb), 0.8)) drop-shadow(0 0 var(--spacing-lg) rgba(var(--color-selection-rgb), 0.4));
   will-change: transform;
   transition: none;
 }
@@ -134,50 +132,18 @@ h1 {
 .shape-button.is-matched {
   pointer-events: none;
   cursor: default;
-  animation: snap-to-silhouette 500ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation: snap-to-silhouette var(--duration-normal) var(--easing-smooth) forwards;
 }
 
 @keyframes snap-to-silhouette {
   from {
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(calc(-50% + var(--delta-x, 0px)), calc(-50% + var(--delta-y, 0px))) scale(1);
   }
   to {
     transform: translate(-50%, -50%) scale(1);
   }
 }
 
-@keyframes shake-reject {
-  0%, 100% {
-    transform: translate(-50%, -50%);
-  }
-  10% {
-    transform: translate(calc(-50% - 6px), -50%);
-  }
-  20% {
-    transform: translate(calc(-50% + 6px), -50%);
-  }
-  30% {
-    transform: translate(calc(-50% - 6px), -50%);
-  }
-  40% {
-    transform: translate(calc(-50% + 6px), -50%);
-  }
-  50% {
-    transform: translate(calc(-50% - 6px), -50%);
-  }
-  60% {
-    transform: translate(calc(-50% + 6px), -50%);
-  }
-  70% {
-    transform: translate(calc(-50% - 3px), -50%);
-  }
-  80% {
-    transform: translate(calc(-50% + 3px), -50%);
-  }
-  90% {
-    transform: translate(calc(-50% - 1px), -50%);
-  }
-}
 
 .target-button {
   border-color: var(--silhouette-outline);
@@ -186,12 +152,12 @@ h1 {
 }
 
 .target-button.is-shaking {
-  animation: shake-reject 400ms ease-in-out forwards;
+  animation: shake-reject var(--duration-normal) ease-in-out forwards;
 }
 
 .target-button:not(:disabled):hover {
   border-color: var(--silhouette-outline);
-  background: rgba(250, 250, 250, 0.7);
+  background: rgba(var(--color-background-rgb), 0.7);
 }
 
 .target-button.is-matched {
@@ -210,7 +176,7 @@ h1 {
 }
 
 .silhouette-art {
-  color: #6d667d;
+  color: var(--color-silhouette);
   opacity: 0.55;
 }
 
@@ -222,7 +188,7 @@ h1 {
 .matched-art {
   color: currentColor;
   opacity: 1;
-  animation: pulse-match 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation: pulse-match var(--duration-normal) var(--easing-smooth) forwards;
 }
 
 @keyframes pulse-match {
@@ -277,18 +243,18 @@ h1 {
   flex: 0 0 auto;
   place-items: center;
   align-self: center;
-  margin: 0.5rem auto 0;
-  padding: 0.65rem;
+  margin: var(--spacing-sm) auto 0;
+  padding: var(--spacing-replay);
   border: 0;
   border-radius: 50%;
-  background: var(--purple);
-  color: #ffffff;
+  background: var(--color-accent);
+  color: var(--color-white);
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .replay-button:hover {
-  background: #6242b6;
+  background: var(--color-accent-hover);
 }
 
 .replay-button svg {
@@ -304,49 +270,6 @@ h1 {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
-}
-
-.celebration-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  animation: fade-in 300ms ease-out forwards;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.celebration-message {
-  font-size: 48px;
-  font-weight: bold;
-  color: var(--purple);
-  text-align: center;
-  animation: pop-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-@keyframes pop-in {
-  from {
-    transform: scale(0.5);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
 }
 
 /* Story 4-1: Celebration Animations */
@@ -366,14 +289,14 @@ h1 {
 }
 
 .particle.sparkle {
-  background: radial-gradient(circle at 30% 30%, #FFD54F, #FFC107);
-  box-shadow: 0 0 8px rgba(255, 213, 79, 0.8), inset -1px -1px 2px rgba(0, 0, 0, 0.2);
-  animation: sparkle-burst 600ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  background: radial-gradient(circle at 30% 30%, var(--color-selection), var(--color-gold));
+  box-shadow: var(--shadow-particle-highlight);
+  animation: sparkle-burst var(--duration-particle-burst) var(--easing-smooth) forwards;
 }
 
 .particle.confetti {
-  background: linear-gradient(45deg, #FFD54F, #FFC107, #FF9800);
-  animation: confetti-fall 700ms cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  background: linear-gradient(45deg, var(--color-selection), var(--color-gold), var(--color-orange-bright));
+  animation: confetti-fall var(--duration-confetti) var(--easing-smooth) forwards;
 }
 
 @keyframes sparkle-burst {
@@ -455,13 +378,13 @@ h1 {
 
 @media (max-height: 360px) {
   .app-shell {
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
+    padding-top: var(--spacing-xs);
+    padding-bottom: var(--spacing-xs);
   }
 
   .page-header {
     padding-top: 0;
-    padding-bottom: 0.25rem;
+    padding-bottom: var(--spacing-xs);
   }
 
   .playfield {
@@ -471,13 +394,13 @@ h1 {
 
 @media (max-width: 360px) {
   .app-shell {
-    padding-right: 0.5rem;
-    padding-left: 0.5rem;
+    padding-right: var(--spacing-sm);
+    padding-left: var(--spacing-sm);
   }
 
   .board-button {
-    padding: 0.2rem;
-    border-radius: 0.75rem;
+    padding: var(--spacing-board-padding-compact);
+    border-radius: var(--radius-board-compact);
   }
 }
 
@@ -487,5 +410,47 @@ h1 {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Settings Icon */
+.settings-icon {
+  position: fixed;
+  top: var(--spacing-md);
+  right: var(--spacing-settings-offset);
+  background: none;
+  border: none;
+  font-size: var(--font-size-large);
+  cursor: pointer;
+  padding: var(--spacing-sm);
+  border-radius: var(--radius-button);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--duration-panel) ease;
+  z-index: 999;
+  line-height: 1;
+}
+
+.settings-icon:hover {
+  background-color: var(--color-button-hover);
+}
+
+.settings-icon:active {
+  background-color: var(--color-button-active);
+}
+
+.settings-icon:focus-visible {
+  outline: var(--focus-outline-width-small) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset-small);
+  border-radius: var(--radius-button);
+}
+
+@media (max-width: 768px) {
+  .settings-icon {
+    top: var(--spacing-sm);
+    right: var(--spacing-settings-offset-mobile);
+    font-size: var(--font-size-medium);
+    padding: var(--spacing-xxs);
   }
 }

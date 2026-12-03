@@ -9,7 +9,7 @@ updated: 2026-11-20
 
 ## 1. Overview
 
-**TinyG** is a web-based touchscreen game for young children (ages 3–6) that teaches shape recognition through playful, interactive matching. The core experience is tactile and immediate: a child selects a colored shape, taps a matching silhouette, and receives instant visual and audio-haptic feedback. The game is designed to feel like play first—educational outcomes emerge naturally as the child practices and masters shapes.
+**TinyG** is a web-based touchscreen game for young children (ages 3–6) that teaches shape recognition through playful, interactive matching. The core experience is tactile and immediate: a child selects a colored shape, taps a matching silhouette, and receives instant visual and audio feedback. The game is designed to feel like play first—educational outcomes emerge naturally as the child practices and masters shapes.
 
 **Target Player:** A 4-year-old with 10+ minute attention span, prior experience with sorting/matching apps, and a desire for continuous, joyful play.
 
@@ -79,14 +79,12 @@ updated: 2026-11-20
 3. **Feedback on Success:**
    - Shape snaps/locks into the silhouette position (smooth animation, ~0.3–0.5s)
    - Success sound plays (cheerful, short, loud enough for 4-year-old ears without harm)
-   - Device vibration triggers (gentle, brief haptic feedback)
    - Original shape location on the left fades/disappears (child sees cause-and-effect)
    - Selected shape is deselected; child is ready to match the next shape
    - **[ASSUMPTION]** Success feedback happens within 500ms of tap
 
 4. **Feedback on Mismatch:**
    - Soft error sound plays (distinct from success, not scary)
-   - Device vibration triggers (gentler than success, or different pattern)
    - Silhouette position briefly shakes/pulses to indicate rejection
    - Selected shape **returns to original position** on the left (this IS the undo behavior)
    - Selected shape **remains selected** so child can retry immediately or select a new shape
@@ -107,7 +105,7 @@ updated: 2026-11-20
 
 | Round | Shapes | Silhouette Variety | Feedback | Notes |
 |-------|--------|-------------------|----------|-------|
-| 1–2 | 6 | Identical positions, clear colors | Standard (sound + vibration) | Warm-up; child gains confidence |
+| 1–2 | 6 | Identical positions, clear colors | Standard (sound + visual) | Warm-up; child gains confidence |
 | 3–5 | 7 | Slight rotations or size variations | Standard | Shapes recognizable despite changes |
 | 6+ | 8 | Mixed: colors, rotations, sizes | Standard | Shapes require active visual matching, not just position memory |
 
@@ -173,11 +171,9 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 - Parent-controllable toggle to mute all sounds (for bedtime or quiet environments)
 - **[ASSUMPTION]** Mute toggle is in a simple settings menu or top-right corner icon
 
-### 4.7 Haptic Feedback (Vibration)
+### 4.7 Haptic Feedback — Removed (2026-11-24)
 
-- **Success Vibration:** 100–150ms, medium intensity (child should notice, not be startled)
-- **Mismatch Vibration:** 50–100ms, slightly lighter intensity (distinct from success, acknowledges error without punishment)
-- **[ASSUMPTION]** Vibration is device-dependent (iOS/Android; web API fallback for browsers without Vibration API)
+TinyG does not use device vibration. Mismatch is signalled by the silhouette shake plus the error sound; success by the snap animation, origin fade, and success sound. See Sprint Change Proposal 2026-11-25.
 
 ### 4.8 Accessibility Requirements
 
@@ -205,11 +201,11 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 - Errors are recoverable without punishment (mismatch returns shape, doesn't dock points)
 
 **Audio:**
-- All critical feedback is delivered via sound + vibration + visual (not sound alone)
+- All critical feedback is delivered via sound + visual (never sound alone)
 - Sounds are not startling or harmful to hearing
 - Mute option is available
 
-**[ASSUMPTION]** No ARIA labels or screen-reader support in Phase 1 (game is primarily visual and tactile; audio + haptic covers accessibility intent).
+**[ASSUMPTION]** No ARIA labels or screen-reader support in Phase 1 (game is primarily visual; audio + visual feedback covers accessibility intent).
 
 ---
 
@@ -282,7 +278,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 ✓ Tap-to-select, tap-to-match interaction  
 ✓ Visual selection cue (glow, scale, border)  
 ✓ Success sound + locked shape in place  
-✓ Mismatch vibration + sound + shape returns to start  
+✓ Mismatch silhouette shake + sound + shape returns to start  
 ✓ Faded/cleared origin shape after successful match  
 ✓ Round replay after all matches  
 ✓ Accessible touch targets (48px minimum)  
@@ -302,6 +298,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 ✗ Story or narrative elements  
 ✗ Multiple languages (English only for Phase 1)  
 ✗ Screen-reader support (defer to Phase 2 if needed)  
+✗ Device vibration / haptic feedback (removed 2026-11-24)  
 
 ### Explicitly Out of Scope (Never TinyG)
 
@@ -330,7 +327,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 
 **Feedback:**
 - [ ] Success sound plays and is distinguishable from mismatch sound
-- [ ] Device vibrates on success and mismatch (distinct patterns or intensities)
+- [ ] Silhouette shakes on mismatch (300–500ms) and no device vibration is triggered
 - [ ] Matched shape fades/disappears from left pane clearly
 - [ ] Silhouette remains highlighted after successful match
 
@@ -340,7 +337,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 - [ ] Layout adapts without breaking spacing or accessibility
 
 **Accessibility:**
-- [ ] All critical feedback is delivered via sound + vibration + visual
+- [ ] All critical feedback is delivered via sound + visual
 - [ ] No time pressure or score-based failure
 - [ ] Mute toggle for audio is present and functional
 
@@ -362,7 +359,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 > **Child:** 4-year-old, first time seeing TinyG  
 > **Parent:** Hands device to child, watches  
 >
-> Child taps a red circle. It glows. Parent says, "That's a circle! Now tap where it goes." Child taps the silhouette on the right. Circle snaps in, success sound plays, device vibrates. Child giggles. "Again!" Parent hands back device. Child plays through Rounds 1–2, matches most shapes, asks to keep playing.  
+> Child taps a red circle. It glows. Parent says, "That's a circle! Now tap where it goes." Child taps the silhouette on the right. Circle snaps in, success sound plays. Child giggles. "Again!" Parent hands back device. Child plays through Rounds 1–2, matches most shapes, asks to keep playing.  
 > **Outcome:** ✓ Engagement, ✓ Smile, ✓ Repeat request
 
 ### Scenario 2: Regular Learner (10–15 minutes)
@@ -376,7 +373,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 > **Child:** 4-year-old, mid-round  
 > **Mistake:** Child taps triangle on a square silhouette  
 >
-> Error sound plays. Triangle shakes at the silhouette, doesn't snap in. Triangle stays selected and returns to its spot on the left. Child tries again, taps the correct silhouette. Success! Sound, vibration, fade. Child continues unbothered.  
+> Error sound plays. Triangle shakes at the silhouette, doesn't snap in. Triangle stays selected and returns to its spot on the left. Child tries again, taps the correct silhouette. Success! Sound, snap, fade. Child continues unbothered.  
 > **Outcome:** ✓ Clear error, ✓ Easy recovery, ✓ No frustration
 
 ---
@@ -387,7 +384,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 
 **[ASSUMPTION]** No backend required for Phase 1; consider a simple service for Phase 2+ if progress tracking is added.
 
-**[ASSUMPTION]** Sounds and vibration patterns are finalized by UX/Design; exact timing and intensity to be confirmed in prototyping.
+**[ASSUMPTION]** Sounds are finalized by UX/Design; exact timing and volume to be confirmed in prototyping.
 
 **[ASSUMPTION]** Shape set is locked at 6–8 for Phase 1; randomization is shape order/position, not shape identity.
 
@@ -406,7 +403,7 @@ The game includes a predefined set of 6–8 simple, colorful shapes. Each shape 
 3. **Development Phase:** Implement Phase 1 features; test across devices
 4. **Validation Phase:** Observe child playing; collect parent feedback
 5. **Phase 2 Planning:** Assess 90% mastery target; scope celebration animations and character traits
-6. **Launch Prep:** Finalize shapes, sounds, vibration patterns; prepare web deployment
+6. **Launch Prep:** Finalize shapes and sounds; prepare web deployment
 
 ---
 

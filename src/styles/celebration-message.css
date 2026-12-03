@@ -1,0 +1,120 @@
+/* Story 4-6: Round-End Celebration Message */
+/* Displays "Great job!" message when round is complete */
+
+.celebration-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-celebration-scrim);
+  z-index: 1000;
+  animation: fade-in-celebration var(--duration-fast) ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes fade-in-celebration {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.celebration-overlay.fade-out {
+  animation: fade-out-celebration var(--duration-fast) ease-out forwards;
+}
+
+@keyframes fade-out-celebration {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.celebration-message {
+  /* Typography: Quicksand/Rubik, 32px+ for readability */
+  font-family: var(--font-family);
+  font-size: clamp(var(--font-size-display), 8vw, var(--font-size-display-max));
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-heading);
+  
+  /* Color: Vibrant (purple from primary palette) */
+  color: var(--color-accent);
+  
+  /* Styling */
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 2px 4px var(--color-text-shadow);
+  
+  /* Animation: Smooth pop-in effect */
+  animation: pop-in-celebration var(--duration-normal) var(--easing-celebration) forwards;
+  
+  /* Responsive scaling */
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+@keyframes pop-in-celebration {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Responsive breakpoints */
+
+/* Mobile (375px) */
+@media (max-width: 480px) {
+  .celebration-message {
+    font-size: clamp(var(--font-size-mobile-celebration), 7vw, var(--font-size-desktop-celebration));
+  }
+}
+
+/* Tablet (768px) */
+@media (min-width: 481px) and (max-width: 1024px) {
+  .celebration-message {
+    font-size: clamp(var(--font-size-tablet-celebration), 8vw, var(--font-size-tablet-max));
+  }
+}
+
+/* Desktop (1024px+) */
+@media (min-width: 1025px) {
+  .celebration-message {
+    font-size: clamp(var(--font-size-desktop-celebration), 8vw, var(--font-size-display-max));
+  }
+}
+
+/* Accessibility: Ensure contrast (3:1 minimum against background) */
+/* Purple #7657c7 on black overlay (rgba(0, 0, 0, 0.3)) provides high contrast */
+/* Fallback for high contrast mode */
+@media (prefers-contrast: more) {
+  .celebration-message {
+    text-shadow: 0 0 8px var(--color-celebration-scrim), 0 2px 4px var(--color-text-shadow-strong);
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .celebration-overlay,
+  .celebration-overlay.fade-out {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .celebration-message {
+    animation: none !important;
+    transform: scale(1) !important;
+    opacity: 1 !important;
+  }
+}

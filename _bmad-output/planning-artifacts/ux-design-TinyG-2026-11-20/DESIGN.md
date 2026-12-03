@@ -90,7 +90,7 @@ rounded:
 animation:
   - name: duration-fast
     value: "300ms"
-    description: "Quick feedback (mismatch return, error vibration)"
+    description: "Quick feedback (mismatch return, silhouette shake)"
   - name: duration-normal
     value: "400–500ms"
     description: "Match success, shape snap into place"
@@ -116,8 +116,8 @@ components:
     description: "Target outline; thin stroke (2–3px), dark gray or charcoal (#424242). Same size as shape, slightly inset (2–4px padding). No fill, only stroke."
   - name: selection-glow
     description: "Radiant glow + scale on tap. Glow: golden shadow (glow-accent, blur 20–30px, spread 4–8px). Scale: 1.15x. Duration: instant or <50ms. Applied to selected shape."
-  - name: match-vibration
-    description: "Silhouette pulses or brightens on mismatch. Visual feedback only (not mandatory); haptic carries the feedback."
+  - name: mismatch-shake
+    description: "Silhouette shakes on mismatch (300–500ms, 5–10px amplitude). Required — primary mismatch cue."
   - name: fade-transition
     description: "When shape matches, origin location fades over 300–500ms. Opacity 1.0 → 0.0, smooth easing. After fade, shape position removed from layout (no phantom space)."
 
@@ -305,12 +305,12 @@ Each silhouette is an outline-only target:
 **States:**
 - **Idle:** Outline only (stroke: 2–3px, `#424242`), no fill
 - **Hover/Focus:** Optional subtle highlight (slight color shift or glow, Phase 2+)
-- **Mismatch feedback:** Optional pulse or shake (brief, <300ms), visual acknowledgment that tap registered
+- **Mismatch feedback:** Required shake (300–500ms, 5–10px amplitude) — primary rejection cue
 
 **Interaction:**
 - Tap to attempt a match with selected shape
-- If match succeeds: shape snaps in, fades at origin, vibration + sound
-- If mismatch: silhouette shakes (optional visual), shape returns to original position, vibration + sound
+- If match succeeds: shape snaps in, fades at origin, sound
+- If mismatch: silhouette shakes (required), shape returns to original position, sound
 
 **Sizing:** Same as paired shape, or slightly larger for visual clarity.
 
@@ -337,19 +337,15 @@ Each silhouette is an outline-only target:
 
 **Audio:** Success sound (~0.5–1s, cheerful tone)
 
-**Haptic:** Medium vibration (100–150ms)
-
-**Result:** Child sees and feels the match succeed; shape is now "locked" in place.
+**Result:** Child sees and hears the match succeed; shape is now "locked" in place.
 
 ### 5. Mismatch Feedback (Combined)
 
 **Visual:**
-- Silhouette shakes or pulses briefly (200–300ms, subtle feedback)
+- Silhouette shakes (300–500ms, 5–10px amplitude) — required, primary rejection cue
 - Selected shape returns to original position (smooth easing, 300ms)
 
 **Audio:** Mismatch sound (~0.3–0.5s, gentle descending tone, quieter than success)
-
-**Haptic:** Light vibration (50–100ms, slightly different from success)
 
 **Result:** Child understands the error; shape is ready to retry or select a new shape.
 
@@ -367,7 +363,6 @@ Each silhouette is an outline-only target:
 
 **Functionality:**
 - Toggles all sounds: success, mismatch, round-start (if present), round-end (if present)
-- Vibration is NOT muted (independent of audio toggle, can be managed separately if needed)
 - State persists for session (reset on page reload; remember-me not required for Phase 1)
 
 **Accessibility:** 48px minimum tap target, clear icon or tooltip on hover.
@@ -379,9 +374,9 @@ Each silhouette is an outline-only target:
 ### Do's ✓
 
 - ✓ **Use rounded corners throughout.** Friendly, non-threatening aesthetic for young children.
-- ✓ **Provide immediate visual + haptic feedback** for every tap. No guessing whether the game heard the tap.
+- ✓ **Provide immediate visual + audio feedback** for every tap. No guessing whether the game heard the tap.
 - ✓ **Keep the background clean and simple.** Whitespace is your friend; it reduces cognitive overload.
-- ✓ **Celebrate success visibly.** When shapes snap in, make it feel triumphant (glow, scale, sound, vibration).
+- ✓ **Celebrate success visibly.** When shapes snap in, make it feel triumphant (glow, scale, sound).
 - ✓ **Make errors gentle and recoverable.** Mismatch feedback is soft; shape returns for retry, no punishment.
 - ✓ **Use warm, saturated colors.** Energy and joy, but not harsh or eye-straining.
 - ✓ **Test touch targets on real devices.** 48px CSS pixels on small hands; ensure they're tappable from arm's reach.

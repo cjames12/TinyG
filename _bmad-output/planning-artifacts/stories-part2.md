@@ -59,7 +59,8 @@ So that mistakes don't make me sad.
 **Given** a mismatch occurs
 **When** the shape returns to its original position
 **Then** no penalty is applied (no score lost, no "try again" message that feels punitive)
-**And** error sound and vibration are gentle and non-scary
+**And** error sound is gentle and non-scary
+**And** silhouette shake provides visual feedback (no vibration)
 **And** shape remains selected for immediate retry
 **And** child can keep playing without frustration
 
@@ -78,10 +79,10 @@ So that my enthusiasm doesn't cause bugs.
 **And** rapid switching between shapes works smoothly
 **And** no race conditions or state corruption occurs
 
-## Story 3.6: Multi-Modal Feedback (Sound + Vibration + Visual)
+## Story 3.6: Multi-Modal Feedback (Sound + Visual)
 
 As a child,
-I want to feel the game respond with sound AND vibration AND visual feedback at the same time,
+I want to feel the game respond with sound AND visual feedback every time,
 So that I know something happened.
 
 **Acceptance Criteria:**
@@ -90,9 +91,9 @@ So that I know something happened.
 **When** feedback is delivered
 **Then** visual feedback appears (animation, glow, shake, fade)
 **And** audio feedback plays (success or error sound)
-**And** haptic feedback triggers (vibration)
-**And** all three happen simultaneously (within 100ms of each other)
+**And** both happen simultaneously (within 100ms of each other)
 **And** feedback is never audio-only (accessible to deaf children)
+**And** visual feedback is prominent (shake, colors, animations)
 
 ## Story 3.7: No Time Pressure or Scoring
 
@@ -230,5 +231,5 @@ So that I can control the game's audio without complicated menus.
 **And** toggle syncs state between both locations
 **And** mute state persists during the session
 **And** when muted, all sounds are silent (success, error, etc.)
-**And** visual and haptic feedback still work (not muted)
+**And** visual feedback still works (not muted)
 **And** Settings Panel can be opened/closed without interrupting gameplay

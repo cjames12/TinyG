@@ -102,7 +102,7 @@ App
 1. **User taps shape** → `onTap` callback → `dispatch(selectShape(id))` → Zustand updates state
 2. **State changes** → Zustand subscribers re-render → React re-renders only affected components
 3. **User taps silhouette** → `onTap` callback → `dispatch(matchAttempt(shapeId, silhouetteId))` → Game logic decides success/mismatch
-4. **Feedback triggered** → Sound, vibration, animation cues → Next round or shape ready for retry
+4. **Feedback triggered** → Sound and animation cues (silhouette shake on mismatch) → Next round or shape ready for retry
 
 ---
 
@@ -163,7 +163,6 @@ interface GameState {
 **`soundManager.ts`**:
 - `playSuccess()` → success sound
 - `playMismatch()` → error sound
-- `vibrate(pattern)` → haptic feedback
 - `setMuted(bool)` → global mute
 
 ---
@@ -182,8 +181,8 @@ interface GameState {
 1. User taps silhouette → React `onClick` handler fires
 2. Handler calls `dispatch(attemptMatch(selectedShapeId, silhouetteId))`
 3. Game engine checks match
-4. **Success:** Lock shape, fade origin, play sound/vibration, move to next shape
-5. **Mismatch:** Return shape to origin, play error sound/vibration, keep selected for retry
+4. **Success:** Lock shape, fade origin, play success sound, move to next shape
+5. **Mismatch:** Return shape to origin, play error sound + silhouette shake, keep selected for retry
 
 ### Rapid Tap Protection
 
@@ -400,10 +399,10 @@ export const animation = {
 - No time pressure
 - Large touch targets
 - No multi-touch gestures
-- Vibration + sound + visual feedback (not any single modality)
+- Sound + visual feedback (never audio-only); no device vibration
 
 **Audio/Visual:**
-- All audio has visual + haptic counterpart
+- All audio has a visual counterpart
 - Mute toggle available (top-right)
 - Sounds: success (cheerful, 0.5-1s), mismatch (gentle, 0.3-0.5s)
 
@@ -485,14 +484,14 @@ describe("Game Flow", () => {
    - Game loads
    - Child taps red circle
    - Child taps matching silhouette
-   - Success feedback triggers (sound, vibration, visual)
+   - Success feedback triggers (sound, visual)
    - Next shapes appear
    - Child continues matching
 
 2. **Mismatch Recovery**
    - Child taps shape
    - Child taps wrong silhouette
-   - Mismatch feedback (error sound, vibration, shape returns)
+   - Mismatch feedback (error sound, silhouette shake, shape returns)
    - Shape stays selected
    - Child taps correct silhouette
    - Success
@@ -547,7 +546,7 @@ src/
 │   ├── types.ts (Shape, Silhouette, GameState types)
 │   └── constants.ts (shape definitions, difficulty levels)
 ├── utils/
-│   ├── soundManager.ts (play/mute audio, vibration)
+│   ├── soundManager.ts (play/mute audio)
 │   ├── layoutUtils.ts (scatter algorithm, touch targets)
 │   └── animationUtils.ts (animation helpers)
 ├── styles/
@@ -753,7 +752,7 @@ jobs:
 5. **Animations** → Implement CSS + Framer Motion timelines
 6. **Testing** → Write unit, integration, E2E tests (Vitest + Playwright)
 7. **Optimization** → Profile, optimize bundle, test performance
-8. **Polish** → Sounds, vibration, accessibility audit
+8. **Polish** → Sounds, accessibility audit
 9. **Phase 2 Planning** → Feature flags, character system, new game modes
 
 ---

@@ -1,0 +1,128 @@
+.settings-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--color-settings-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 1000;
+  pointer-events: auto;
+  animation: fadeIn var(--duration-panel) ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.settings-panel {
+  background: var(--color-white);
+  width: 100%;
+  max-width: 320px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -2px 0 var(--spacing-sm) var(--color-settings-shadow);
+  animation: slideIn var(--duration-fast) ease;
+  pointer-events: auto;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-panel);
+  border-bottom: var(--spacing-3xs) solid var(--color-settings-border);
+  background-color: var(--color-settings-header);
+}
+
+.settings-header h2 {
+  margin: 0;
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-semi-bold);
+  color: var(--color-neutral-800);
+}
+
+.settings-close {
+  background: none;
+  border: none;
+  font-size: var(--font-size-medium);
+  cursor: pointer;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-neutral-700);
+  transition: color var(--duration-panel) ease;
+  border-radius: var(--radius-small);
+}
+
+.settings-close:hover {
+  color: var(--color-neutral-900);
+  background-color: var(--color-settings-hover);
+}
+
+.settings-close:focus-visible {
+  outline: var(--focus-outline-width-small) solid var(--color-focus);
+  outline-offset: var(--focus-outline-offset-small);
+}
+
+.settings-content {
+  padding: var(--spacing-panel);
+  flex: 1;
+  overflow-y: auto;
+}
+
+.settings-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-row-vertical) 0;
+  border-bottom: var(--spacing-3xs) solid var(--color-settings-separator);
+}
+
+.settings-item:last-child {
+  border-bottom: none;
+}
+
+.settings-label {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-neutral-800);
+}
+
+/* Adjust mute toggle positioning inside settings panel */
+.settings-item .mute-toggle {
+  position: static;
+  font-size: var(--font-size-medium);
+  padding: var(--spacing-icon-padding);
+  top: auto;
+  right: auto;
+}
+
+@media (max-width: 768px) {
+  .settings-panel {
+    max-width: 100%;
+  }
+
+  .settings-header {
+    padding: var(--spacing-md);
+  }
+
+  .settings-content {
+    padding: var(--spacing-md);
+  }
+}

@@ -16,3 +16,30 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-1-1-shape-selection-visual-cue.md`
   summary: Handle selection persistence when child taps already-selected shape (should remain selected, not deselect).
   evidence: Story 1-1 (visual cue) is out of scope for game logic. Story 1.4 (Shape Deselection & Multi-Shape Selection) handles the interaction pattern for switching and persisting selections.
+- source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
+  summary: Fix pre-existing test isolation failures - 10 order-dependent failures in src/App.test.tsx (game-store/timer state leaks between tests) and a load-dependent timeout in src/game/story-2-3-round-completion.test.ts.
+  evidence: Baseline on master at 7f601be was 573 passed / 11 failed before any vibration change; each failing test passes in isolation. Split from the vibration cleanup by user decision (Option A).
+- source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
+  summary: Load-dependent flaky tests under full-suite runs (story-3-2-responsive-breakpoints, story-2-3-round-completion) beyond the App.test.tsx isolation issue.
+  evidence: story-3-2 failed once under full-suite load during this build and passes alone; story-2-3 timed out at baseline and passes alone. Pre-existing, not caused by the vibration cleanup.
+- source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
+  summary: Update or annotate 14 root-level docs (CHANGES_SUMMARY.md, QUICK_REFERENCE.md, IMPLEMENTATION_SUMMARY.md, README_STORY_1_3.md, STORY-3-4-COMPLETION.md, VISUAL_DEMO.md, etc.) that still describe device vibration and the deleted vibrate helpers.
+  evidence: `git grep -il vibrat -- *.md` outside _bmad lists them; stale since commit 51f862e; manual test steps there (e.g. 'shake + sound + vibration') now mislead testers.
+- source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
+  summary: Fix 24 pre-existing TS6133 unused-variable errors in 8 test files that make `npm run build` (tsc --noEmit) fail.
+  evidence: `npx tsc --noEmit` reports only TS6133 errors in CelebrationMessage/SettingsPanel tests and story-3-3/3-4/3-5/4-1/4-2/4-4 tests; none on lines changed by this build. Severity medium: blocks the build script.
+- source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
+  summary: Replace literal-only timing assertions in story-4-2-visual-feedback-consistency.test.ts with checks against real constants (shake duration, sound length) or delete them.
+  evidence: Tests like 'should maintain error feedback consistency' compare hard-coded numbers (400 >= 280) and cannot fail from app changes; pattern pre-dates this build.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Reconcile the planned shape palette with the existing game palette.
+  evidence: Architecture and UX specify colors that differ from current shapeCatalog values; Story 4-1 preserved the running palette by approved scope.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Resolve the planned shape palette's contrast shortfall against the game background.
+  evidence: Planned yellow #FDD835 on #FAFAFA does not meet the stated 3:1 graphics contrast target; this palette is not the current runtime catalog.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Ensure the mute and settings controls meet the 48px minimum touch-target size.
+  evidence: Existing desktop and mobile icon buttons render smaller than 48px; this predates the token migration and needs a focused accessibility change.
+- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+  summary: Keep the round-end celebration message at least 32px on narrow screens.
+  evidence: The existing mobile breakpoint allows a 28px minimum, below Story 4-6's 32px requirement; the current token migration preserves that responsive behavior.

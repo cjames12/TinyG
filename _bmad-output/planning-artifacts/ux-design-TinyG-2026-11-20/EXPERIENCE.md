@@ -69,7 +69,7 @@ TinyG has a minimal information architecture: one main play view, one optional s
 
 ### Microcopy Principles
 
-TinyG uses **minimal text**. Interaction is primarily visual and haptic.
+TinyG uses **minimal text**. Interaction is primarily visual and audio.
 
 **When text appears:**
 - **Encouraging:** "Great job!", "You did it!", "Well done!"
@@ -79,8 +79,8 @@ TinyG uses **minimal text**. Interaction is primarily visual and haptic.
 
 **Examples:**
 - Round end: "Great job!" (simple, celebratory)
-- Match success: (No text; sound + vibration + visual snap)
-- Mismatch: (No text; gentle error sound + vibration)
+- Match success: (No text; sound + visual snap)
+- Mismatch: (No text; gentle error sound + silhouette shake)
 
 ### Brand Voice
 
@@ -115,10 +115,10 @@ Selected (new shape, old deselected)
   - Child taps a silhouette (match attempt)
   - Child taps a different shape (switch selection)
   - Round completes (all shapes matched)
-- **Matched (Success):** Child tapped silhouette, match succeeded. Shape animates smoothly to silhouette position (400–500ms, cubic-bezier easing + subtle bounce on arrival). Simultaneously, origin shape location fades (opacity 1.0 → 0.0, 300–500ms). Vibration + success sound plays. Shape is now locked in place; original position is visually clear (empty or faded background).
+- **Matched (Success):** Child tapped silhouette, match succeeded. Shape animates smoothly to silhouette position (400–500ms, cubic-bezier easing + subtle bounce on arrival). Simultaneously, origin shape location fades (opacity 1.0 → 0.0, 300–500ms). Success sound plays. Shape is now locked in place; original position is visually clear (empty or faded background).
 - **Fading:** Intermediate state during fade-out of origin position. Smooth opacity transition; no interaction.
 - **Removed:** After fade completes, shape position is no longer part of layout. No phantom whitespace; compact layout.
-- **Return (Mismatch):** Child tapped silhouette, but it didn't match. Selected shape remains selected; it animates back to original position (300ms, smooth easing). Silhouette pulses or shakes briefly (visual feedback). Mismatch sound + light vibration plays.
+- **Return (Mismatch):** Child tapped silhouette, but it didn't match. Selected shape remains selected; it animates back to original position (300ms, smooth easing). Silhouette shakes briefly (primary rejection cue). Mismatch sound plays.
 
 **Interaction:**
 
@@ -201,17 +201,16 @@ Ready (shape returns, ready to retry)
 | **0–500ms** | Shape | Animates from origin to silhouette position (smooth easing + slight bounce) | 400–500ms |
 | **0–500ms** | Origin Location | Fades (opacity 1.0 → 0.0, smooth easing) | 300–500ms |
 | **0–50ms** | Audio | Success sound plays (cheerful, brief, ~0.5–1s) | 1s |
-| **0–150ms** | Haptic | Medium vibration (100–150ms, medium intensity) | 150ms |
 | **500ms+** | UI | Shape locked in place; silhouette remains highlighted; ready for next shape selection | — |
 
 **Result:**
 - Child sees the shape move and lock in place
 - Origin location visually clears (fades), confirming cause-and-effect
-- Sound + vibration reinforce success
+- Sound reinforces success
 - Ready for next match immediately
 
 **Accessibility:**
-- Feedback is redundant (visual + audio + haptic); no single sense is required
+- Feedback is redundant (visual + audio); no single sense is required
 - Animation is smooth and predictable; not jarring or disorienting
 
 ---
@@ -226,10 +225,9 @@ Ready (shape returns, ready to retry)
 
 | Timing | Component | Action | Duration |
 |--------|-----------|--------|----------|
-| **0–300ms** | Silhouette | Shakes or pulses (brief visual feedback) | 200–300ms |
+| **0–500ms** | Silhouette | Shakes (primary rejection cue, 5–10px amplitude) | 300–500ms |
 | **0–300ms** | Shape | Returns to original position (smooth easing, reverse animation) | 300ms |
 | **0–50ms** | Audio | Mismatch sound plays (gentle descending tone, slightly quieter than success) | ~0.3–0.5s |
-| **0–100ms** | Haptic | Light vibration (50–100ms, slightly lower intensity than success) | 100ms |
 | **300ms+** | UI | Shape remains selected; ready for retry or new shape selection | — |
 
 **Result:**
@@ -255,7 +253,6 @@ Ready (shape returns, ready to retry)
 - **Interaction:** Tap to toggle on/off
 - **State Indication:** Icon changes immediately on tap; brief animation (scale or color shift) confirms state change
 - **Effect:** Toggles all sounds (success, mismatch, round-start, round-end)
-- **Vibration:** Not affected by mute; vibration remains active (can be managed separately if needed)
 - **Persistence:** State persists for session; resets on page reload (remember-me not required Phase 1)
 
 **Accessibility:**
@@ -280,13 +277,13 @@ Waiting for Selection
   │    ├─ [Child taps silhouette]
   │    ├─→ Match Attempt (evaluate match)
   │    │    ├─ [Match succeeds]
-  │    │    ├─→ Match Success Feedback (animate, sound, vibration, fade)
+  │    │    ├─→ Match Success Feedback (animate, sound, fade)
   │    │    │    ├─→ Waiting for Selection (ready for next shape)
   │    │    │    └─ [All shapes matched?]
   │    │    │      └─→ Round Complete
   │    │    │
   │    │    └─ [Match fails]
-  │    │      └─→ Mismatch Feedback (error sound, vibration, shape returns)
+  │    │      └─→ Mismatch Feedback (error sound, silhouette shake, shape returns)
   │    │         └─→ Shape Selected (ready for retry or new shape)
   │    │
   │    └─ [Child taps different shape]
@@ -324,18 +321,18 @@ Game Loop → Continuous play (no end state; child plays until parent stops)
 ### 1. **Tap** (Primary Input)
 
 - **Target:** Shapes (to select) or silhouettes (to match)
-- **Latency:** <100ms from tap to visual/haptic feedback
+- **Latency:** <100ms from tap to visual/audio feedback
 - **Multi-tap:** Rapid taps are handled gracefully:
   - Taps on selected shape: ignored (already selected)
   - Taps on other shapes (while one selected): ignored (locked to current selection)
   - Taps on same silhouette (while animating): ignored (locked during feedback)
 - **Touch vs Click:** Web API supports both touch events (mobile, tablet) and mouse events (desktop). Both trigger same behavior.
 
-### 2. **Selection Feedback** (Visual + Haptic)
+### 2. **Selection Feedback** (Visual + Audio)
 
-- **On select:** Glow + scale (instant), no haptic needed (visual feedback sufficient)
-- **On match success:** Vibration (medium, 100–150ms) + sound + visual animation
-- **On mismatch:** Vibration (light, 50–100ms) + sound + visual shake
+- **On select:** Glow + scale (instant), (visual feedback sufficient)
+- **On match success:** Sound + visual animation
+- **On mismatch:** Sound + visual shake
 
 ### 3. **Screen Rotation Handling**
 
@@ -359,7 +356,7 @@ Game Loop → Continuous play (no end state; child plays until parent stops)
 - **Touch target sizing:** Minimum 48 CSS pixels × 48 pixels (WCAG 2.5.5)
 - **Touch spacing:** Minimum 8–12px gap between adjacent targets to prevent accidental overlaps
 - **No time pressure:** Child can tap at their own pace; no countdown, no "lose" condition
-- **Instant feedback:** Every tap receives visual + haptic response within 100ms
+- **Instant feedback:** Every tap receives visual + audio response within 100ms
 - **Error recovery:** Mismatch is gentle; shape returns for retry. No punishment or frustration.
 - **Rapid-tap handling:** Extra taps don't cause unexpected state changes; safely ignored
 
@@ -373,7 +370,7 @@ Game Loop → Continuous play (no end state; child plays until parent stops)
 
 ### Audio
 
-- **Non-critical feedback:** Sound supports but doesn't replace visual/haptic feedback
+- **Non-critical feedback:** Sound supports but doesn't replace visual feedback
 - **Volume safety:** Sounds are designed for safe listening levels (not ear-damaging, loud enough to hear from 1–2 feet)
 - **Mute option:** Parent can disable all sounds via top-right toggle
 - **Distinct sounds:** Success and mismatch sounds are clearly different (cheerful vs. gentle error)
@@ -393,7 +390,7 @@ Game Loop → Continuous play (no end state; child plays until parent stops)
 
 ### Edge Cases
 
-- **No ARIA labels Phase 1:** Game is primarily visual and tactile. Audio + haptic cover accessibility intent. ARIA and screen-reader support deferred to Phase 2 if needed.
+- **No ARIA labels Phase 1:** Game is primarily visual. Audio + visual feedback cover accessibility intent. ARIA and screen-reader support deferred to Phase 2 if needed.
 - **Color-blind friendly:** Silhouettes are distinct by shape; not reliant on color alone
 - **No multi-language Phase 1:** English only. Microcopy is minimal ("Great job!"). Multi-language support deferred to Phase 2+.
 
@@ -411,9 +408,9 @@ Game Loop → Continuous play (no end state; child plays until parent stops)
 
 1. **Game Loads:** Shapes and silhouettes are scattered randomly across screen. No instructions; visual design invites exploration.
 2. **Emma Exploration Phase:** Emma taps a red circle (randomly). It glows + scales. She smiles.
-3. **Emma's First Match:** Emma taps a silhouette that looks like a circle. Success! Circle snaps into place, origin fades, happy sound plays, vibration. Emma's eyes light up.
+3. **Emma's First Match:** Emma taps a silhouette that looks like a circle. Success! Circle snaps into place, origin fades, happy sound plays. Emma's eyes light up.
 4. **Second Shape:** Emma taps a blue square. Glow + scale. Exploration continues.
-5. **Mismatch (Learning Moment):** Emma taps a heart silhouette (doesn't match square). Gentle error sound, vibration, square returns to start. Emma tries again, finds the correct silhouette.
+5. **Mismatch (Learning Moment):** Emma taps a heart silhouette (doesn't match square). Gentle error sound, silhouette shakes, square returns to start. Emma tries again, finds the correct silhouette.
 6. **Round Progress:** Emma matches 4 more shapes. Each success reinforces the pattern.
 7. **Round Complete:** All 6 shapes matched. "Great job!" appears briefly. Emma laughs. Screen pauses for 1–2 seconds.
 8. **Next Round:** New shapes, new scatter. Emma eagerly continues.
@@ -450,11 +447,11 @@ Game Loop → Continuous play (no end state; child plays until parent stops)
 
 **Timeline:**
 
-1. **Mismatch:** Heart silhouette pulses; gentle error sound plays; vibration (light).
+1. **Mismatch:** Heart silhouette pulses; gentle error sound plays.
 2. **Recovery:** Square returns to its original position. Maya's selection remains locked on the square.
 3. **Retry Mindset:** No frustration. Gentle feedback signals "not this one." Maya studies screen.
 4. **Correct Match:** Maya finds the correct square silhouette and taps it. Success.
-5. **Confidence Restored:** Match succeeds; sound, vibration, fade. Maya continues unbothered.
+5. **Confidence Restored:** Match succeeds; sound, snap, fade. Maya continues unbothered.
 
 **Outcome:** Clear error; easy recovery; no frustration. ✓
 
@@ -519,27 +516,23 @@ Example: 64px shape on tablet (768px) → 48px on phone (375px), 85px on desktop
 ### Platform Considerations
 
 **iOS Safari:**
-- Vibration API: Supported (Vibration API web standard)
 - Touch events: Fully supported
 - Audio: Supported; autoplay may require user gesture first (tap to start game)
 - Offline: Service Worker supported
 
 **Chrome / Android:**
-- Vibration API: Fully supported
 - Touch events: Fully supported
 - Audio: Supported
 - Offline: Service Worker supported
 
 **Desktop Browsers (Chrome, Safari, Firefox):**
-- Vibration API: May not be supported (graceful degradation; sounds + visuals sufficient)
 - Mouse events: Fully supported (tap → click)
 - Touch events: Supported on touch-enabled devices
 - Offline: Service Worker supported
 
 **Fallbacks:**
-- No vibration API: Game functions with sound + visual feedback only
 - No Service Worker: Game requires internet connection (Phase 1 acceptable; Phase 2 may add offline support)
-- No audio: Vibration + visual feedback sufficient; no loss of core functionality
+- No audio: Visual feedback (shake, snap, fade) sufficient; no loss of core functionality
 
 ---
 
@@ -556,7 +549,7 @@ Example: 64px shape on tablet (768px) → 48px on phone (375px), 85px on desktop
 - **Optimization:** Use CSS transforms and opacity (GPU-accelerated); avoid layout thrashing
 
 ### Tap Latency
-- **Target:** <100ms from tap to visual/haptic feedback
+- **Target:** <100ms from tap to visual/audio feedback
 - **Measurement:** Test on real devices (iOS, Android, desktop)
 - **Optimization:** Debounce rapid taps; use efficient event listeners
 
@@ -591,19 +584,9 @@ Example: 64px shape on tablet (768px) → 48px on phone (375px), 85px on desktop
 
 ---
 
-### Vibration Patterns
+### Vibration — Removed (2026-11-24)
 
-**Success Vibration:**
-- Duration: 100–150ms
-- Intensity: Medium (child should notice, not startle)
-- Pattern: Single pulse
-
-**Mismatch Vibration:**
-- Duration: 50–100ms
-- Intensity: Light (slightly lower than success)
-- Pattern: Single pulse (distinct rhythm if possible, e.g., shorter burst)
-
-**API:** Use Vibration API (`navigator.vibrate()`) with graceful fallback.
+No device vibration is used. See Sprint Change Proposal 2026-11-25.
 
 ---
 

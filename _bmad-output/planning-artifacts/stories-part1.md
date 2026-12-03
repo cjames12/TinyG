@@ -1,6 +1,6 @@
 # EPIC 1: Shape Matching Interaction Core
 
-Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound, vibration, and animation.
+Child can select shapes, attempt matches, and receive immediate feedback (success/mismatch) with sound and animation.
 
 ## Story 1.1: Shape Selection & Visual Cue
 
@@ -21,7 +21,7 @@ So that I know which shape I've selected.
 ## Story 1.2: Silhouette Tap Detection & Success Feedback
 
 As a child,
-I want to tap a silhouette and see the selected shape snap into place with sound and vibration,
+I want to tap a silhouette and see the selected shape snap into place with a success sound,
 So that I feel the success immediately.
 
 **Acceptance Criteria:**
@@ -30,7 +30,7 @@ So that I feel the success immediately.
 **When** the child taps a silhouette that matches the selected shape
 **Then** the shape animates smoothly to the silhouette position (0.3–0.5s, cubic-bezier easing)
 **And** a success sound plays (cheerful, 0.5–1s duration)
-**And** the device vibrates (100–150ms, medium intensity)
+**And** no device vibration is triggered
 **And** tap-to-feedback latency is <100ms
 **And** the shape remains locked in the silhouette position (not returnable)
 
@@ -46,7 +46,7 @@ So that I can try again without penalty.
 **When** the child taps a silhouette that does NOT match the selected shape
 **Then** the silhouette briefly shakes/pulses for 300–500ms (visual rejection)
 **And** an error sound plays (gentle, 0.3–0.5s, descending tone, not scary)
-**And** the device vibrates (50–100ms, lighter intensity, distinct from success)
+**And** no device vibration is triggered (silhouette shake is the primary rejection cue)
 **And** the shape smoothly returns to its original position (CSS transition, 300ms)
 **And** the shape remains selected for immediate retry
 **And** tap-to-feedback latency is <300ms

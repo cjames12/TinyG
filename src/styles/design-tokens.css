@@ -1,0 +1,128 @@
+@font-face {
+  font-family: "Quicksand";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/quicksand-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/rubik-latin.woff2") format("woff2");
+}
+
+:root {
+  --color-shape-red: #c73c27;
+  --color-shape-blue: #1958d9;
+  --color-shape-blue-alt: #2d47b1;
+  --color-shape-yellow: #b87700;
+  --color-shape-green: #1a7a4a;
+  --color-shape-purple: #6a2fb8;
+  --color-shape-pink: #b81357;
+  --color-shape-orange: #d85c00;
+  --color-shape-teal: #0a7c7e;
+
+  --color-background: #FAFAFA;
+  --color-background-purple-tint: #f5f0ff;
+  --color-background-pink-tint: #fff0f5;
+  --color-ink: #3a3550;
+  --color-accent: #7657c7;
+  --color-accent-hover: #6242b6;
+  --color-focus: #34276d;
+  --color-progress-border: #776c89;
+  --color-progress: #326f4e;
+  --color-selection: #FFD54F;
+  --color-selection-rgb: 255, 213, 79;
+  --color-silhouette: #6d667d;
+  --color-white: #ffffff;
+  --color-transparent-white-50: #ffffff80;
+  --color-transparent-white-70: #ffffffb3;
+  --color-gold: #FFC107;
+  --color-orange-bright: #FF9800;
+  --color-settings-header: #f9f9f9;
+  --color-settings-border: #e0e0e0;
+  --color-settings-separator: #f0f0f0;
+  --color-button-hover: rgba(0, 0, 0, 0.1);
+  --color-button-active: rgba(0, 0, 0, 0.2);
+  --color-settings-hover: rgba(0, 0, 0, 0.05);
+  --color-settings-shadow: rgba(0, 0, 0, 0.15);
+  --color-settings-overlay: rgba(0, 0, 0, 0.5);
+  --color-celebration-scrim: rgba(0, 0, 0, 0.3);
+  --color-text-shadow: rgba(0, 0, 0, 0.1);
+  --color-text-shadow-strong: rgba(0, 0, 0, 0.5);
+  --color-neutral-900: #000000;
+  --color-neutral-800: #333333;
+  --color-neutral-700: #666666;
+  --color-neutral-300: #e0e0e0;
+  --color-neutral-200: #f0f0f0;
+  --color-neutral-100: #f9f9f9;
+  --color-neutral-50: #f5f5f5;
+  --color-background-rgb: 250, 250, 250;
+  --color-overlay-rgb: 0, 0, 0;
+
+  --font-family: "Quicksand", "Rubik", "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+  --font-size-display: 32px;
+  --font-size-body: 16px;
+  --font-size-small: 12px;
+  --font-size-large: 28px;
+  --font-size-medium: 24px;
+  --font-size-heading: 20px;
+  --font-size-tablet-celebration: 40px;
+  --font-size-desktop-celebration: 48px;
+  --font-size-mobile-celebration: 28px;
+  --font-size-tablet-max: 60px;
+  --font-size-display-max: 72px;
+  --font-size-title-min: 1.35rem;
+  --font-size-title-max: 2.4rem;
+  --letter-spacing-heading: 0.5px;
+  --font-weight-medium: 500;
+  --font-weight-semi-bold: 600;
+  --font-weight-bold: 700;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xs: 2px;
+  --spacing-3xs: 1px;
+  --spacing-xxs: 6px;
+  --spacing-sm-plus: 12px;
+  --spacing-panel: 20px;
+  --spacing-2xl: 64px;
+  --spacing-3xl: 48px;
+  --spacing-app-max: 1.5rem;
+  --spacing-app-min: 0.5rem;
+  --spacing-header-max: 0.75rem;
+  --spacing-board-padding: 0.3rem;
+  --spacing-board-padding-compact: 0.2rem;
+  --spacing-replay: 0.65rem;
+  --spacing-settings-offset: 72px;
+  --spacing-settings-offset-mobile: 64px;
+  --spacing-panel-mobile: 16px;
+  --spacing-row-vertical: 12px;
+  --spacing-icon-padding: 6px;
+  --radius-board: 1rem;
+  --radius-board-compact: 0.75rem;
+  --radius-button: 8px;
+  --radius-small: 4px;
+  --border-shape: 3px;
+  --focus-outline-width: 4px;
+  --focus-outline-offset: 3px;
+  --focus-outline-width-small: 2px;
+  --focus-outline-offset-small: 2px;
+  --shadow-particle-highlight: 0 0 8px rgba(var(--color-selection-rgb), 0.8), inset -1px -1px 2px rgba(var(--color-overlay-rgb), 0.2);
+
+  --duration-fast: 300ms;
+  --duration-normal: 400ms;
+  --duration-slow: 500ms;
+  --duration-interaction: 140ms;
+  --duration-panel: 200ms;
+  --duration-particle-burst: 600ms;
+  --duration-confetti: 700ms;
+  --easing-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --easing-celebration: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

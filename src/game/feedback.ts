@@ -1,3 +1,5 @@
+import { useGameStore } from './gameStore';
+
 export type FeedbackKind = "correct" | "mismatch";
 
 let sharedAudioContext: AudioContext | null = null;
@@ -13,6 +15,14 @@ function warnAudioUnavailable(error?: unknown): void {
 }
 
 export function playFeedback(kind: FeedbackKind): void {
+  // Check mute state early
+  const { isMuted } = useGameStore.getState();
+  
+  // Early return if muted
+  if (isMuted) {
+    return;
+  }
+
   if (typeof window === "undefined" || typeof window.AudioContext !== "function") {
     warnAudioUnavailable();
     return;
@@ -66,29 +76,5 @@ export function playFeedback(kind: FeedbackKind): void {
     }
   } catch (error) {
     warnAudioUnavailable(error);
-  }
-}
-
-export function vibrateForMismatch(): void {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
-    return;
-  }
-
-  try {
-    navigator.vibrate(35);
-  } catch (error) {
-    console.warn("Vibration feedback is unavailable.", error);
-  }
-}
-
-export function vibrateForSuccess(): void {
-  if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
-    return;
-  }
-
-  try {
-    navigator.vibrate([100, 50, 100]);
-  } catch (error) {
-    console.warn("Vibration feedback is unavailable.", error);
   }
 }

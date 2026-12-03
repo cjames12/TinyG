@@ -1,6 +1,6 @@
-# EPIC 5: Audio & Haptic Feedback System
+# EPIC 5: Audio Feedback System
 
-Child receives distinct, non-scary audio and haptic feedback for all actions with parent-controllable mute toggle.
+Child receives distinct, non-scary audio feedback for all actions with parent-controllable mute toggle.
 
 ## Story 5.1: Success Sound Implementation
 
@@ -36,39 +36,7 @@ So that I know I need to try again (without feeling bad).
 **And** sound plays only if mute toggle is OFF
 **And** sound file is optimized (small file size)
 
-## Story 5.3: Vibration on Success
-
-As a child,
-I want to feel the device vibrate when I make a match,
-So that I feel the success in my hands.
-
-**Acceptance Criteria:**
-
-**Given** a successful match occurs
-**When** feedback is triggered
-**Then** device vibrates (100–150ms duration)
-**And** intensity is medium (child should notice, not be startled)
-**And** vibration pattern is consistent across rounds
-**And** vibration works on iOS (via Haptic API) and Android (Vibration API)
-**And** vibration gracefully fails on devices without Vibration support (no error thrown)
-
-## Story 5.4: Vibration on Mismatch (Distinct Pattern)
-
-As a child,
-I want to feel a gentler vibration when my match is wrong,
-So that I know it's different from success.
-
-**Acceptance Criteria:**
-
-**Given** a mismatch occurs
-**When** feedback is triggered
-**Then** device vibrates (50–100ms duration)
-**And** intensity is lighter than success vibration (distinct, not punitive)
-**And** vibration is noticeably different from success (shorter or lighter feel)
-**And** vibration works across iOS and Android
-**And** vibration is optional for child comfort (can be disabled via mute, future feature)
-
-## Story 5.5: Mute Toggle State Management
+## Story 5.3: Mute Toggle State Management
 
 As a parent,
 I want to toggle mute and have it persist and control all sounds,
@@ -80,11 +48,11 @@ So that I can quickly silence the game.
 **When** mute is turned ON
 **Then** all sounds are silenced (success, error, etc.)
 **And** mute state is stored in Zustand (observable)
-**And** visual and haptic feedback still work (only audio is muted)
+**And** visual feedback still works (only audio is muted)
 **And** toggle position clearly indicates mute state (icon: speaker on/off)
 **And** toggle remains in selected state during session
 
-## Story 5.6: Audio Asset Management
+## Story 5.4: Audio Asset Management
 
 As a developer,
 I want all audio files to be properly imported and managed,
@@ -242,7 +210,8 @@ So that component interactions work correctly.
 **And** state updates trigger correct component re-renders
 **And** selection, matching, feedback all work in integrated tests
 **And** test coverage is >70% for components
-**And** mocking is used for Web Audio API and Vibration API
+**And** mocking is used for Web Audio API
+**And** a test asserts navigator.vibrate is never called on match or mismatch
 
 ## Story 7.3: Playwright E2E Tests (Full Gameplay)
 
@@ -256,8 +225,8 @@ So that I can verify the full experience works.
 **When** Playwright tests run
 **Then** tests cover full gameplay scenarios:
   - Child taps shape → shape selected (glow visible)
-  - Child taps matching silhouette → shape snaps in, sound plays, vibration triggers
-  - Child taps mismatched silhouette → shape returns, error sound plays
+  - Child taps matching silhouette → shape snaps in, sound plays
+  - Child taps mismatched silhouette → silhouette shakes, shape returns, error sound plays
   - Child completes a full round → celebration message appears → new round starts
   - Mute toggle works (sounds silent, visual feedback still works)
   - Responsive breakpoints work (phone, tablet, desktop)
@@ -301,7 +270,7 @@ So that all children have a consistent experience.
   - Safari (iOS), Chrome (Android), Chrome/Firefox (Desktop)
 **And** gameplay works identically on all combinations
 **And** touch events register correctly on all devices
-**And** audio/vibration work on iOS and Android
+**And** audio works on iOS and Android
 
 ## Story 7.6: Quality Gate & Traceability Matrix
 
