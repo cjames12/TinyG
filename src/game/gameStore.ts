@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { ShapeId } from './shapeCatalog';
-import type { ShapeRound } from './shapeMatching';
+import type { MatchResult, ShapeRound } from './shapeMatching';
 import { createRound, selectShape, attemptMatch } from './shapeMatching';
 import { calculateDifficulty, type DifficultyLevel } from './difficulty';
 
@@ -11,6 +11,11 @@ export type GameState =
   | 'feedback'
   | 'animating'
   | 'roundComplete';
+
+export type StoreMatchResult = MatchResult | 'ignored';
+
+// Taps stay responsive while feedback plays; per-shape guards prevent re-entry.
+const INTERACTIVE_STATES: readonly GameState[] = ['selecting', 'feedback', 'animating'];
 
 interface GameStore {
   // State
@@ -28,7 +33,7 @@ interface GameStore {
   initializeRound: () => void;
   advanceToNextRound: () => void;
   selectShape: (shapeId: ShapeId) => void;
-  attemptMatch: (targetId: ShapeId) => void;
+  attemptMatch: (targetId: ShapeId) => StoreMatchResult;
   setFeedbackAnnouncement: (announcement: string | null) => void;
   addAnimatingShape: (shapeId: ShapeId) => void;
   removeAnimatingShape: (shapeId: ShapeId) => void;
@@ -126,7 +131,7 @@ export const useGameStore = create<GameStore>()(
 
       selectShape: (shapeId: ShapeId) => {
         set((state) => {
-          if (state.state !== 'selecting') {
+          if (!INTERACTIVE_STATES.includes(state.state)) {
             console.warn(
               `Cannot select shape in ${state.state} state`,
             );
@@ -146,21 +151,25 @@ export const useGameStore = create<GameStore>()(
         });
       },
 
-      attemptMatch: (targetId: ShapeId) => {
-        set((state) => {
-          if (state.state !== 'selecting') {
-            console.warn(
-              `Cannot attempt match in ${state.state} state`,
-            );
-            return state;
-          }
+      attemptMatch: (targetId: ShapeId): StoreMatchResult => {
+        const current = get();
+        if (!INTERACTIVE_STATES.includes(current.state)) {
+          console.warn(
+            `Cannot attempt match in ${current.state} state`,
+          );
+          return 'ignored';
+        }
 
-          const result = attemptMatch(state.round, targetId);
-          return {
-            state: 'feedback',
-            round: result.round,
-          };
-        });
+        const attempt = attemptMatch(current.round, targetId);
+        if (attempt.result !== 'matched' && attempt.result !== 'mismatch') {
+          return attempt.result;
+        }
+
+        set((state) => ({
+          state: state.state === 'selecting' ? 'feedback' : state.state,
+          round: attempt.round,
+        }));
+        return attempt.result;
       },
 
       setFeedbackAnnouncement: (announcement: string | null) => {

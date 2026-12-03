@@ -83,7 +83,7 @@ Test Files  1 passed (1)
 1. **`src/game/shapeCatalog.ts`** — Updated 9 shape colors
 2. **`src/App.css`** — Updated background to #FAFAFA
 3. **`src/game/story-3-3-color-contrast.test.ts`** — Test suite (18 tests)
-4. **`_bmad-output/implementation-artifacts/STORY-3-3-COLOR-CONTRAST-AUDIT.md`** — Full audit report
+4. **`_bmad-output/implementation-artifacts/epic-3/STORY-3-3-COLOR-CONTRAST-AUDIT.md`** — Full audit report
 
 ---
 

@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState, useRef } from "react";
 import { getShapeColor, getShapeColorToken, getShapeLabel, type ShapeId } from "./game/shapeCatalog";
 import { playFeedback } from "./game/feedback";
-import { isRoundComplete, attemptMatch as attemptMatchLogic } from "./game/shapeMatching";
+import { isRoundComplete } from "./game/shapeMatching";
 import { useGameStore } from "./game/gameStore";
 import CelebrationMessage from "./components/CelebrationMessage";
 import MuteToggle from "./components/MuteToggle";
@@ -134,11 +134,10 @@ export default function App() {
       return;
     }
 
-    const attempt = attemptMatchLogic(store.round, shapeId);
+    const result = store.attemptMatch(shapeId);
 
-    if (attempt.result === "matched") {
+    if (result === "matched") {
       store.addAnimatingShape(shapeId);
-      store.attemptMatch(shapeId);
       store.setFeedbackAnnouncement(`${getShapeLabel(shapeId)} matched.`);
       playFeedback("correct");
 
@@ -153,9 +152,8 @@ export default function App() {
       setTimeout(() => {
         store.removeAnimatingShape(shapeId);
       }, 400);
-    } else if (attempt.result === "mismatch") {
+    } else if (result === "mismatch") {
       store.addShakingTarget(shapeId);
-      store.attemptMatch(shapeId);
       store.setFeedbackAnnouncement("Not a match. Try a different silhouette.");
       playFeedback("mismatch");
 

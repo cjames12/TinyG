@@ -282,7 +282,7 @@ function handleTargetTap(shapeId: ShapeId): void {
 ## Artifact References
 
 **Complete Audit Report:**  
-📄 `_bmad-output/implementation-artifacts/STORY-3-4-AUDIT-REPORT.md`
+📄 `_bmad-output/implementation-artifacts/epic-3/STORY-3-4-AUDIT-REPORT.md`
 
 **Test Suite:**  
 🧪 `src/game/story-3-4-error-recovery.test.ts` (23 tests)

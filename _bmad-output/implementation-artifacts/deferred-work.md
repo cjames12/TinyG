@@ -13,7 +13,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-irregular-scatter-and-error-sound.md`
   summary: Reject match attempts for shapes that are not part of the current round.
   evidence: The exported game helpers accept any catalog ShapeId, though the UI only supplies IDs present in the current board.
-- source_spec: `_bmad-output/implementation-artifacts/spec-1-1-shape-selection-visual-cue.md`
+- source_spec: `_bmad-output/implementation-artifacts/epic-1/spec-1-1-shape-selection-visual-cue.md`
   summary: Handle selection persistence when child taps already-selected shape (should remain selected, not deselect).
   evidence: Story 1-1 (visual cue) is out of scope for game logic. Story 1.4 (Shape Deselection & Multi-Shape Selection) handles the interaction pattern for switching and persisting selections.
 - source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
@@ -31,15 +31,22 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-remove-vibration-dead-code.md`
   summary: Replace literal-only timing assertions in story-4-2-visual-feedback-consistency.test.ts with checks against real constants (shake duration, sound length) or delete them.
   evidence: Tests like 'should maintain error feedback consistency' compare hard-coded numbers (400 >= 280) and cannot fail from app changes; pattern pre-dates this build.
-- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+- source_spec: `_bmad-output/implementation-artifacts/epic-4/spec-4-1-design-tokens-system-colors-typography-spacing.md`
   summary: Reconcile the planned shape palette with the existing game palette.
   evidence: Architecture and UX specify colors that differ from current shapeCatalog values; Story 4-1 preserved the running palette by approved scope.
-- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+- source_spec: `_bmad-output/implementation-artifacts/epic-4/spec-4-1-design-tokens-system-colors-typography-spacing.md`
   summary: Resolve the planned shape palette's contrast shortfall against the game background.
   evidence: Planned yellow #FDD835 on #FAFAFA does not meet the stated 3:1 graphics contrast target; this palette is not the current runtime catalog.
-- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+- source_spec: `_bmad-output/implementation-artifacts/epic-4/spec-4-1-design-tokens-system-colors-typography-spacing.md`
   summary: Ensure the mute and settings controls meet the 48px minimum touch-target size.
   evidence: Existing desktop and mobile icon buttons render smaller than 48px; this predates the token migration and needs a focused accessibility change.
-- source_spec: `_bmad-output/implementation-artifacts/spec-4-1-design-tokens-system-colors-typography-spacing.md`
+- source_spec: `_bmad-output/implementation-artifacts/epic-4/spec-4-1-design-tokens-system-colors-typography-spacing.md`
   summary: Keep the round-end celebration message at least 32px on narrow screens.
   evidence: The existing mobile breakpoint allows a 28px minimum, below Story 4-6's 32px requirement; the current token migration preserves that responsive behavior.
+
+- source_spec: `_bmad-output/implementation-artifacts/epic-1/spec-1-4-shape-deselection-multi-shape-selection.md`
+  summary: Clear the pending 400ms animation/shake remove-timers in `App.handleTargetTap` on unmount or round change.
+  evidence: Unverified (would be medium). To settle it, test whether a timer started in one round removes a same-id shake or animation in the next round, or after unmount between tests.
+- source_spec: `_bmad-output/implementation-artifacts/epic-1/spec-1-4-shape-deselection-multi-shape-selection.md`
+  summary: Tighten the AGENTS.md artifact-layout rules (no epic-3 in diagram, cross-epic or epic-less specs, root-level STORY_* reports, sprint-status `story_location`).
+  evidence: Blind review of the Story 1-4 diff; the fix edits an agent-context file, so it is deferred.
