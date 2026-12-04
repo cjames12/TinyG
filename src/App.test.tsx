@@ -59,6 +59,7 @@ describe("Shape Sorter interactions", () => {
     expect(second!.getAttribute("aria-pressed")).toBe("false");
     expect(useGameStore.getState().round.selectedShape).toBeNull();
   });
+
   it("matches when the correct target is tapped while a mismatched target is still shaking", () => {
     render(<App />);
 
@@ -81,6 +82,7 @@ describe("Shape Sorter interactions", () => {
     expect(playFeedback).toHaveBeenLastCalledWith("correct");
     expect(useGameStore.getState().round.matchedShapes).toContain(shapeId);
     expect(screen.getByRole("button", { name: `${shape} silhouette matched` })).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe(`${shape} matched.`);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("1");
   });
 
@@ -100,10 +102,11 @@ describe("Shape Sorter interactions", () => {
     );
 
     expect(playFeedback).toHaveBeenCalledWith("correct");
-    // After match, the colored shape is removed from DOM, so check for silhouette being matched
     expect(
       screen.getByRole("button", { name: `${firstShape} silhouette matched` }),
     ).toBeDefined();
+    // The next selection happens while the match animation is still running.
+    expect(useGameStore.getState().state).toBe("animating");
 
     const nextSource = unmatchedSources()[0];
     const nextShape = nextSource.getAttribute("aria-label")!.replace("Select ", "");

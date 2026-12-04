@@ -59,6 +59,8 @@ context:
 
 ## Implementation Notes
 
+- The branch code review (2026-12-04) covered Stories 1-4 and 1-5 together. See `### Review Findings` in `spec-1-5-interaction-state-machine-implementation.md`.
+
 - Implemented directly, without a subagent. `INTERACTIVE_STATES` in `gameStore.ts` gates `selectShape` and `attemptMatch`. `attemptMatch` keeps the current state when it is already `feedback` or `animating`.
 - Deviation: only 6 of the 10 baseline `App.test.tsx` failures were caused by state leaking between tests. The other 4 tests were out of date with shipped behavior:
   - Story 4-4 keeps matched sources in the DOM, disabled and snapped onto the target.

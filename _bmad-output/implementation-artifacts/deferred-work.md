@@ -50,3 +50,9 @@
 - source_spec: `_bmad-output/implementation-artifacts/epic-1/spec-1-4-shape-deselection-multi-shape-selection.md`
   summary: Tighten the AGENTS.md artifact-layout rules (no epic-3 in diagram, cross-epic or epic-less specs, root-level STORY_* reports, sprint-status `story_location`).
   evidence: Blind review of the Story 1-4 diff; the fix edits an agent-context file, so it is deferred.
+## Deferred from: code review of epic-1 branch, Stories 1-4 and 1-5 (2026-12-04)
+
+- Celebration auto-advance timer restarts on every store update. `App.tsx:124` lists `[complete, store]` as dependencies, and `useGameStore()` returns a new object on every `set`. So the 400ms `removeAnimatingShape` after the final match (and any other store write) resets the 1.5s timer, and the celebration lasts about 1.9s. This was already in `master`. Fix: depend on `complete` only, or read `advanceToNextRound` through a selector.
+- `App.handleTargetTap` repeats the re-entry guards (animating, shaking, matched) inline instead of calling `store.canProcessTap`, so the two copies can drift apart. This was already in `master`.
+- `ARCHITECTURE.md:150` still describes `[RoundComplete] → pause → startNewRound() → [Playing]`. Story 1-5 removed `startNewRound`; the real flow is `attemptMatch` (final match) → `roundComplete` → `advanceToNextRound` → `selecting`. Planning doc, so deferred.
+- The Technical Decisions in `epic-1/epic-1-context.md` list `GameState: 'active' | 'feedbackSuccess' | 'feedbackMismatch' | 'roundComplete'`, but the code uses `idle | selecting | feedback | animating | roundComplete`. Context doc drift, so deferred.

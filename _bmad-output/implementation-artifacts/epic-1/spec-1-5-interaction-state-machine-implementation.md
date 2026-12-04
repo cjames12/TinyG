@@ -90,6 +90,47 @@ context:
 - Given a full round played through the rendered `App`, when the last pair matches and the celebration ends, then the store went `roundComplete → selecting` and the new round is playable.
 - Given the full suite, when `npx vitest run` and `npm run build` run, then both pass.
 
+### Review Findings
+
+Branch code review on 2026-12-04, covering `master...epic-1-shape-matching-interaction-core` (Stories 1-4 and 1-5, `src/` and `AGENTS.md`). Layers: Blind Hunter, Edge Case Hunter, Verification Gap (no gaps found), and Acceptance Auditor.
+
+- [x] [Review][Patch] The "correct tap during shake" App test did not check the announcement [src/App.test.tsx:84]
+- [x] [Review][Patch] The "select right after match" App test did not prove the store was busy. It now asserts `animating` before the next selection [src/App.test.tsx:106]
+- [x] [Review][Patch] Removed the stale comment "colored shape is removed from DOM". Since Story 4-4, matched sources stay in the DOM, disabled [src/App.test.tsx:103]
+- [x] [Review][Patch] Added the missing blank line between two App tests [src/App.test.tsx:62]
+- [x] [Review][Defer] The celebration timer restarts on every store update because the effect depends on `[complete, store]` [src/App.tsx:124] — deferred: existed before this branch
+- [x] [Review][Defer] `handleTargetTap` repeats the `canProcessTap` guards inline [src/App.tsx:127] — deferred: existed before this branch
+- [x] [Review][Defer] `ARCHITECTURE.md` still mentions the removed `startNewRound` [_bmad-output/planning-artifacts/architecture-TinyG-2026-11-20/ARCHITECTURE.md:150] — deferred: planning doc
+- [x] [Review][Defer] The `GameState` names in the epic-1 context are out of date [epic-1/epic-1-context.md] — deferred: context doc
+- [x] [Review][Defer] The 400ms remove-timers are never cleared, so a stale timer could reach a reset store (Blind Hunter and Edge Case Hunter) [src/App.tsx:152] — deferred: already listed in deferred-work.md from Story 1-4
+- [x] [Review][Defer] The AGENTS.md layout diagram is incomplete [AGENTS.md] — deferred: already listed in deferred-work.md from Story 1-4
+
+**Rejected:**
+
+Ruled out by the spec — each is behavior the approved spec requires:
+- The "any state → `selecting`" bypass is too broad: the frozen spec says every state may go to `selecting`.
+- Public `transitionTo` is an escape hatch: the spec's Approach requires it.
+- `canTransitionTo` returns `false` for a same-state move: the frozen spec makes a same-state move a silent no-op.
+- `transitionTo` returns the same `false` for a no-op and a refused move: a same-state move is a no-op by spec; tri-state is low value.
+- A final match overrides "keep `feedback`/`animating`": the spec's Approach requires a completing match to go to `roundComplete`.
+
+False — the claimed problem can't happen:
+- `console.warn` fires on ordinary taps during `roundComplete`: when the round is complete every target is matched, so App's matched guard returns before `attemptMatch`, and every source is disabled.
+- The 1-4 "tap during `roundComplete`" row has no App test: as above, App can't send that tap.
+- The store gets stuck in `feedback` if a caller skips `add*`: App is the only caller and always calls `add*` after `matched`/`mismatch`.
+- Sprint status says `review` while the specs say `done`: this is by design. bmad-build marks the spec done and the story `review` until code review closes it.
+- The diff has no story artifacts: I narrowed the diff to code on purpose; the commits do include the specs and sprint-status.
+- `log.at(-2)` doesn't pin `from`: intentional, because the state before the final match depends on timing.
+
+Low and existed before this branch:
+- `advanceToNextRound` has no guard; App calls it only from `roundComplete`.
+- `idle` is unreachable.
+
+Low, not worth fixing now:
+- `stateLog` has no round marker: nothing reads the log yet.
+- The Story 3-4 test is still shallow: it was equally a table check before.
+- No App-level test for a shake ending after `roundComplete`: the store-level `it.each` covers the guard.
+
 ## Implementation Notes
 
 - Implemented directly in the main session, without an implementation subagent.
