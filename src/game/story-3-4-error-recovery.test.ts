@@ -234,6 +234,7 @@ describe('Story 3-4: Error Recovery Without Penalty', () => {
     it('should allow state machine to transition back to selecting immediately', () => {
       // Verify via gameStore that after mismatch (feedback -> animating -> selecting)
       // the shape can be tapped again immediately
+      useGameStore.setState({ state: 'animating' });
       const store = useGameStore.getState();
       
       // State transitions allow immediate retry

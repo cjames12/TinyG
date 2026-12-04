@@ -224,6 +224,10 @@ describe("Shape Sorter interactions", () => {
       { timeout: 3000 },
     );
     expect(useGameStore.getState().roundNumber).toBe(2);
+    expect(useGameStore.getState().state).toBe("selecting");
+    const log = useGameStore.getState().stateLog;
+    expect(log.at(-2)).toMatchObject({ to: "roundComplete", action: "attemptMatch" });
+    expect(log.at(-1)).toEqual({ from: "roundComplete", to: "selecting", action: "advanceToNextRound" });
   }, 10000);
 
   it("applies shake animation class to target silhouette on mismatch", () => {
