@@ -2,7 +2,7 @@
 
 ## Specification Compliance
 
-✅ **Spec**: C:\Users\clansangan-au\projects\TinyG\_bmad-output\implementation-artifacts\spec-4-6-round-end-celebration.md
+✅ **Spec**: C:\Users\clansangan-au\projects\TinyG\_bmad-output\implementation-artifacts\epic-4\spec-4-6-round-end-celebration.md
 
 ---
 

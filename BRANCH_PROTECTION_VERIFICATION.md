@@ -45,7 +45,7 @@ https://github.com/cjames12/TinyG/pull/new/story/4-4-match-animation
   - `src/App.css` - Animation keyframes updated
   - `src/App.tsx` - Delta calculation and styling
   - `src/game/story-4-4-match-animation.test.ts` - 42 tests
-  - `_bmad-output/implementation-artifacts/spec-4-4-match-animation.md` - Spec
+  - `_bmad-output/implementation-artifacts/epic-4/spec-4-4-match-animation.md` - Spec
   - `STORY_4-4_COMPLETION_REPORT.md` - Completion report
   - `STORY_4-4_IMPLEMENTATION_SUMMARY.md` - Implementation summary
   - `STORY_4-4_VERIFICATION_REPORT.md` - Verification report

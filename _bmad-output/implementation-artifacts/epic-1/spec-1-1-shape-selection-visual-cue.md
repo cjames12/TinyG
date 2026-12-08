@@ -7,7 +7,7 @@ route: 'oneshot'
 review_loop_iteration: 0
 baseline_commit: 'NO_VCS'
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-1-context.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/epic-1/epic-1-context.md'
 ---
 
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">

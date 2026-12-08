@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { useGameStore } from './gameStore';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { useGameStore, STATE_LOG_LIMIT } from './gameStore';
 import { createRound } from './shapeMatching';
 
 describe('Story 1-5: Interaction State Machine', () => {
@@ -8,6 +8,7 @@ describe('Story 1-5: Interaction State Machine', () => {
     const freshRound = createRound();
     useGameStore.setState({
       state: 'selecting',
+      stateLog: [],
       round: freshRound,
       feedbackAnnouncement: null,
       animatingShapes: new Set(),
@@ -34,21 +35,19 @@ describe('Story 1-5: Interaction State Machine', () => {
   });
 
   describe('Valid State Transitions', () => {
-    it('allows selecting -> selecting transition (shape selection toggle)', () => {
-      const store = useGameStore.getState();
-      expect(store.canTransitionTo('selecting')).toBe(true);
+    it('treats a same-state move as not a transition', () => {
+      expect(useGameStore.getState().canTransitionTo('selecting')).toBe(false);
     });
 
-    it('allows selecting -> roundComplete transition (round completion)', () => {
+    it('allows selecting -> feedback and selecting -> roundComplete', () => {
       const store = useGameStore.getState();
+      expect(store.canTransitionTo('feedback')).toBe(true);
       expect(store.canTransitionTo('roundComplete')).toBe(true);
     });
 
     it('prevents invalid transitions from selecting state', () => {
       const store = useGameStore.getState();
       expect(store.canTransitionTo('idle')).toBe(false);
-      expect(store.canTransitionTo('matching')).toBe(false);
-      expect(store.canTransitionTo('feedback')).toBe(false);
       expect(store.canTransitionTo('animating')).toBe(false);
     });
 
@@ -68,6 +67,163 @@ describe('Story 1-5: Interaction State Machine', () => {
       useGameStore.setState({ state: 'animating' });
       const store = useGameStore.getState();
       expect(store.canTransitionTo('selecting')).toBe(true);
+    });
+
+    it.each(['idle', 'feedback', 'animating', 'roundComplete'] as const)(
+      'allows %s -> selecting (round reset from anywhere)',
+      (from) => {
+        useGameStore.setState({ state: from });
+        expect(useGameStore.getState().canTransitionTo('selecting')).toBe(true);
+      },
+    );
+  });
+
+  describe('State Log', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('logs the mismatch flow selecting -> feedback -> animating -> selecting via the shake actions', () => {
+      const { shapes, targets } = useGameStore.getState().round;
+      const shapeId = shapes[0];
+      const wrongTarget = targets.find((t) => t !== shapeId)!;
+      useGameStore.getState().selectShape(shapeId);
+
+      expect(useGameStore.getState().attemptMatch(wrongTarget)).toBe('mismatch');
+      useGameStore.getState().addShakingTarget(wrongTarget);
+      useGameStore.getState().removeShakingTarget(wrongTarget);
+
+      expect(useGameStore.getState().stateLog).toEqual([
+        { from: 'selecting', to: 'feedback', action: 'attemptMatch' },
+        { from: 'feedback', to: 'animating', action: 'addShakingTarget' },
+        { from: 'animating', to: 'selecting', action: 'removeShakingTarget' },
+      ]);
+    });
+
+    it('logs initializeRound when resetting from a busy state', () => {
+      useGameStore.setState({ state: 'animating' });
+
+      useGameStore.getState().initializeRound();
+
+      expect(useGameStore.getState().stateLog).toEqual([
+        { from: 'animating', to: 'selecting', action: 'initializeRound' },
+      ]);
+    });
+
+    it.each(['feedback', 'animating'] as const)(
+      'moves to roundComplete when the final match happens during %s',
+      (busy) => {
+        const { shapes } = useGameStore.getState().round;
+        useGameStore.setState((s) => ({
+          state: busy,
+          round: { ...s.round, matchedShapes: shapes.slice(1) },
+        }));
+        useGameStore.getState().selectShape(shapes[0]);
+
+        expect(useGameStore.getState().attemptMatch(shapes[0])).toBe('matched');
+
+        expect(useGameStore.getState().state).toBe('roundComplete');
+        expect(useGameStore.getState().stateLog.at(-1)).toEqual({
+          from: busy,
+          to: 'roundComplete',
+          action: 'attemptMatch',
+        });
+      },
+    );
+
+    it.each(['roundComplete', 'idle'] as const)(
+      'keeps %s when the last shake or animation ends',
+      (settled) => {
+        const shapeId = useGameStore.getState().round.shapes[0];
+        useGameStore.setState({
+          state: settled,
+          shakingTargets: new Set([shapeId]),
+          animatingShapes: new Set(),
+        });
+
+        useGameStore.getState().removeShakingTarget(shapeId);
+        expect(useGameStore.getState().state).toBe(settled);
+
+        useGameStore.setState({ animatingShapes: new Set([shapeId]) });
+        useGameStore.getState().removeAnimatingShape(shapeId);
+        expect(useGameStore.getState().state).toBe(settled);
+        expect(useGameStore.getState().stateLog).toEqual([]);
+      },
+    );
+    it('logs the match flow selecting -> feedback -> animating -> selecting with action names', () => {
+      const shapeId = useGameStore.getState().round.shapes[0];
+      useGameStore.getState().selectShape(shapeId);
+
+      useGameStore.getState().attemptMatch(shapeId);
+      useGameStore.getState().addAnimatingShape(shapeId);
+      useGameStore.getState().removeAnimatingShape(shapeId);
+
+      expect(useGameStore.getState().stateLog).toEqual([
+        { from: 'selecting', to: 'feedback', action: 'attemptMatch' },
+        { from: 'feedback', to: 'animating', action: 'addAnimatingShape' },
+        { from: 'animating', to: 'selecting', action: 'removeAnimatingShape' },
+      ]);
+      expect(useGameStore.getState().state).toBe('selecting');
+    });
+
+    it('moves to roundComplete on the final match and stays there when the animation ends', () => {
+      const { shapes } = useGameStore.getState().round;
+      useGameStore.setState((s) => ({
+        round: { ...s.round, matchedShapes: shapes.slice(1) },
+      }));
+      const last = shapes[0];
+      useGameStore.getState().selectShape(last);
+
+      expect(useGameStore.getState().attemptMatch(last)).toBe('matched');
+      expect(useGameStore.getState().state).toBe('roundComplete');
+
+      useGameStore.getState().addAnimatingShape(last);
+      useGameStore.getState().removeAnimatingShape(last);
+      expect(useGameStore.getState().state).toBe('roundComplete');
+      expect(useGameStore.getState().stateLog.at(-1)).toEqual({
+        from: 'selecting',
+        to: 'roundComplete',
+        action: 'attemptMatch',
+      });
+
+      useGameStore.getState().advanceToNextRound();
+      expect(useGameStore.getState().state).toBe('selecting');
+      expect(useGameStore.getState().stateLog.at(-1)).toEqual({
+        from: 'roundComplete',
+        to: 'selecting',
+        action: 'advanceToNextRound',
+      });
+    });
+
+    it('refuses an invalid move with a warning and logs nothing', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      useGameStore.setState({ state: 'idle' });
+
+      expect(useGameStore.getState().transitionTo('animating', 'test')).toBe(false);
+
+      expect(useGameStore.getState().state).toBe('idle');
+      expect(useGameStore.getState().stateLog).toEqual([]);
+      expect(warn).toHaveBeenCalledWith('Invalid transition: idle -> animating');
+    });
+
+    it('does not log a same-state move', () => {
+      useGameStore.getState().advanceToNextRound();
+
+      expect(useGameStore.getState().state).toBe('selecting');
+      expect(useGameStore.getState().stateLog).toEqual([]);
+    });
+
+    it(`keeps only the last ${STATE_LOG_LIMIT} transitions, newest last`, () => {
+      const pairs = STATE_LOG_LIMIT / 2 + 5;
+      for (let i = 0; i < pairs; i += 1) {
+        useGameStore.getState().transitionTo('feedback', `go-${i}`);
+        useGameStore.getState().transitionTo('selecting', `back-${i}`);
+      }
+
+      const log = useGameStore.getState().stateLog;
+      expect(log).toHaveLength(STATE_LOG_LIMIT);
+      expect(log[0]).toEqual({ from: 'selecting', to: 'feedback', action: 'go-5' });
+      expect(log.at(-1)).toEqual({ from: 'feedback', to: 'selecting', action: `back-${pairs - 1}` });
     });
   });
 
@@ -105,17 +261,30 @@ describe('Story 1-5: Interaction State Machine', () => {
       expect(useGameStore.getState().round.selectedShape).toBe(shape2);
     });
 
-    it('prevents selection in non-selecting state', () => {
-      useGameStore.setState({ state: 'feedback' });
-      const store = useGameStore.getState();
-      const shapeId = store.round.shapes[0];
+    it.each(['feedback', 'animating'] as const)(
+      'accepts selection while in %s state (no dropped taps)',
+      (blockingState) => {
+        useGameStore.setState({ state: blockingState });
+        const shapeId = useGameStore.getState().round.shapes[0];
 
-      // Should warn but not crash
-      store.selectShape(shapeId);
+        useGameStore.getState().selectShape(shapeId);
 
-      // State should not change
-      expect(useGameStore.getState().round.selectedShape).toBeNull();
-    });
+        expect(useGameStore.getState().round.selectedShape).toBe(shapeId);
+        expect(useGameStore.getState().state).toBe(blockingState);
+      },
+    );
+
+    it.each(['idle', 'roundComplete'] as const)(
+      'ignores selection in %s state',
+      (inactiveState) => {
+        useGameStore.setState({ state: inactiveState });
+        const shapeId = useGameStore.getState().round.shapes[0];
+
+        useGameStore.getState().selectShape(shapeId);
+
+        expect(useGameStore.getState().round.selectedShape).toBeNull();
+      },
+    );
   });
 
   describe('Match Attempts', () => {
@@ -134,15 +303,42 @@ describe('Story 1-5: Interaction State Machine', () => {
       expect(updated.state).toBe('feedback');
     });
 
-    it('prevents attempts in non-selecting state', () => {
-      useGameStore.setState({ state: 'animating' });
-      const store = useGameStore.getState();
+    it.each(['feedback', 'animating'] as const)(
+      'records a match attempted during %s state without leaving it',
+      (busyState) => {
+        useGameStore.setState({ state: busyState });
+        const shapeId = useGameStore.getState().round.shapes[0];
+        useGameStore.getState().selectShape(shapeId);
 
-      // Should warn but not crash
-      store.attemptMatch(store.round.targets[0]);
+        const result = useGameStore.getState().attemptMatch(shapeId);
 
-      // State should not change
-      expect(useGameStore.getState().state).toBe('animating');
+        expect(result).toBe('matched');
+        expect(useGameStore.getState().round.matchedShapes).toContain(shapeId);
+        expect(useGameStore.getState().state).toBe(busyState);
+      },
+    );
+
+    it.each(['idle', 'roundComplete'] as const)(
+      'returns ignored and changes nothing in %s state',
+      (inactiveState) => {
+        const shapeId = useGameStore.getState().round.shapes[0];
+        useGameStore.getState().selectShape(shapeId);
+        useGameStore.setState({ state: inactiveState });
+        const roundBefore = useGameStore.getState().round;
+
+        const result = useGameStore.getState().attemptMatch(shapeId);
+
+        expect(result).toBe('ignored');
+        expect(useGameStore.getState().round).toBe(roundBefore);
+        expect(useGameStore.getState().state).toBe(inactiveState);
+      },
+    );
+
+    it('returns no-selection without changing state when nothing is selected', () => {
+      const result = useGameStore.getState().attemptMatch(useGameStore.getState().round.targets[0]);
+
+      expect(result).toBe('no-selection');
+      expect(useGameStore.getState().state).toBe('selecting');
     });
   });
 
@@ -223,25 +419,6 @@ describe('Story 1-5: Interaction State Machine', () => {
       expect(updated.feedbackAnnouncement).toBeNull();
       expect(updated.animatingShapes.size).toBe(0);
       expect(updated.shakingTargets.size).toBe(0);
-    });
-
-    it('transitions to roundComplete state', () => {
-      const store = useGameStore.getState();
-      store.startNewRound();
-
-      const updated = useGameStore.getState();
-      expect(updated.state).toBe('roundComplete');
-    });
-
-    it('prevents invalid round completion transition', () => {
-      useGameStore.setState({ state: 'feedback' });
-      const store = useGameStore.getState();
-
-      store.startNewRound();
-
-      // Should warn but state should not change to invalid state
-      const updated = useGameStore.getState();
-      expect(updated.state).toBe('feedback');
     });
   });
 
@@ -356,7 +533,7 @@ describe('Story 1-5: Interaction State Machine', () => {
       expect(state.state).toBe('selecting');
 
       // Complete round
-      state.startNewRound();
+      state.transitionTo('roundComplete', 'test');
       state = useGameStore.getState();
       expect(state.state).toBe('roundComplete');
 
@@ -374,6 +551,7 @@ describe('Story 2-2: Difficulty Progression (Round-Based)', () => {
     const freshRound = createRound([], Math.random, 6);
     useGameStore.setState({
       state: 'selecting',
+      stateLog: [],
       roundNumber: 1,
       difficulty: { round: 1, shapeCount: 6, level: 'easy', hasRotation: false, hasScaling: false, hasColorVariation: false },
       round: freshRound,

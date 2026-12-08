@@ -11,9 +11,20 @@ vi.mock("./game/feedback", () => ({
   playFeedback: vi.fn(),
 }));
 
+// Matched sources stay in the DOM (disabled) after the snap animation, so pick only playable ones.
+function unmatchedSources(): HTMLElement[] {
+  return screen
+    .getAllByRole("button", { name: /^Select / })
+    .filter((button) => !button.hasAttribute("disabled"));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
-  useGameStore.setState({ isMuted: false, showSettings: false });
+  useGameStore.setState(
+    { ...useGameStore.getInitialState(), animatingShapes: new Set(), shakingTargets: new Set() },
+    true,
+  );
+  useGameStore.getState().initializeRound();
 });
 
 afterEach(() => {
@@ -22,6 +33,59 @@ afterEach(() => {
 });
 
 describe("Shape Sorter interactions", () => {
+  it("ignores target taps when no shape is selected", () => {
+    render(<App />);
+    const target = screen.getAllByRole("button", { name: /silhouette target$/ })[0]!;
+    const announcementBefore = screen.getByRole("status").textContent;
+
+    fireEvent.click(target);
+
+    expect(playFeedback).not.toHaveBeenCalled();
+    expect(target.classList.contains("is-shaking")).toBe(false);
+    expect(screen.getByRole("status").textContent).toBe(announcementBefore);
+    expect(useGameStore.getState().state).toBe("selecting");
+  });
+
+  it("switches selection between shapes and clears it on re-tap", () => {
+    render(<App />);
+    const [first, second] = unmatchedSources();
+
+    fireEvent.click(first!);
+    fireEvent.click(second!);
+    expect(first!.getAttribute("aria-pressed")).toBe("false");
+    expect(second!.getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(second!);
+    expect(second!.getAttribute("aria-pressed")).toBe("false");
+    expect(useGameStore.getState().round.selectedShape).toBeNull();
+  });
+
+  it("matches when the correct target is tapped while a mismatched target is still shaking", () => {
+    render(<App />);
+
+    const source = screen.getAllByRole("button", { name: /^Select / })[0]!;
+    const shape = source.getAttribute("aria-label")!.replace("Select ", "");
+    const wrongTarget = screen
+      .getAllByRole("button", { name: /silhouette target$/ })
+      .find((button) => button.getAttribute("aria-label") !== `${shape} silhouette target`)!;
+
+    const correctTarget = screen.getByRole("button", { name: `${shape} silhouette target` });
+    const shapeId = correctTarget.getAttribute("data-shape-id");
+
+    fireEvent.click(source);
+    fireEvent.click(wrongTarget);
+    expect(playFeedback).toHaveBeenLastCalledWith("mismatch");
+    expect(useGameStore.getState().shakingTargets.size).toBe(1);
+
+    fireEvent.click(correctTarget);
+
+    expect(playFeedback).toHaveBeenLastCalledWith("correct");
+    expect(useGameStore.getState().round.matchedShapes).toContain(shapeId);
+    expect(screen.getByRole("button", { name: `${shape} silhouette matched` })).toBeDefined();
+    expect(screen.getByRole("status").textContent).toBe(`${shape} matched.`);
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("1");
+  });
+
   it("dispatches the correct feedback for matching and mismatching taps", async () => {
     render(<App />);
     
@@ -38,12 +102,13 @@ describe("Shape Sorter interactions", () => {
     );
 
     expect(playFeedback).toHaveBeenCalledWith("correct");
-    // After match, the colored shape is removed from DOM, so check for silhouette being matched
     expect(
       screen.getByRole("button", { name: `${firstShape} silhouette matched` }),
     ).toBeDefined();
+    // The next selection happens while the match animation is still running.
+    expect(useGameStore.getState().state).toBe("animating");
 
-    const nextSource = screen.getAllByRole("button", { name: /^Select / })[0];
+    const nextSource = unmatchedSources()[0];
     const nextShape = nextSource.getAttribute("aria-label")!.replace("Select ", "");
     const wrongTarget = screen
       .getAllByRole("button", { name: /silhouette target$/ })
@@ -90,11 +155,12 @@ describe("Shape Sorter interactions", () => {
     fireEvent.click(firstSource);
     fireEvent.click(silhouette);
 
-    // After match, colored shape is removed from DOM, silhouette now shows as matched
+    // After match, the silhouette shows as matched and the colored shape snaps onto it
     expect(silhouette.classList.contains("is-matched")).toBe(true);
     expect(silhouette.hasAttribute("disabled")).toBe(true);
-    // Colored shape should no longer exist in DOM
-    expect(screen.queryAllByRole("button", { name: `Select ${firstShape}` })).toHaveLength(0);
+    expect(firstSource.classList.contains("is-matched")).toBe(true);
+    expect(firstSource.style.left).toBe(silhouette.style.left);
+    expect(firstSource.style.top).toBe(silhouette.style.top);
   });
 
   it("prevents re-entry during matched shape animation", () => {
@@ -108,17 +174,21 @@ describe("Shape Sorter interactions", () => {
       screen.getByRole("button", { name: `${firstShape} silhouette target` }),
     );
 
-    // After match, colored shape is removed, silhouette is now disabled and matched
+    // After match, both the silhouette and the snapped colored shape are disabled
     const matchedSilhouette = screen.getByRole("button", {
       name: `${firstShape} silhouette matched`,
     });
     expect(matchedSilhouette.hasAttribute("disabled")).toBe(true);
     expect(matchedSilhouette.classList.contains("is-matched")).toBe(true);
-    // Original colored shape should be gone from DOM
-    expect(screen.queryAllByRole("button", { name: `Select ${firstShape}` })).toHaveLength(0);
+    expect(firstSource.hasAttribute("disabled")).toBe(true);
+
+    fireEvent.click(firstSource);
+    fireEvent.click(matchedSilhouette);
+    expect(playFeedback).toHaveBeenCalledTimes(1);
+    expect(useGameStore.getState().round.selectedShape).toBeNull();
   });
 
-  it("supports keyboard selection, completion, and replay", async () => {
+  it("supports keyboard selection, completion, and auto-advance", async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -141,8 +211,9 @@ describe("Shape Sorter interactions", () => {
       screen.getByRole("button", { name: `${selectedName} silhouette target` }),
     );
 
-    for (let match = 1; match < 5; match += 1) {
-      const source = screen.getAllByRole("button", { name: /^Select / })[0];
+    const totalShapes = useGameStore.getState().round.shapes.length;
+    for (let match = 1; match < totalShapes; match += 1) {
+      const source = unmatchedSources()[0];
       const shapeName = source.getAttribute("aria-label")!.replace("Select ", "");
       await activateWithKeyboard(source);
       await activateWithKeyboard(
@@ -150,12 +221,17 @@ describe("Shape Sorter interactions", () => {
       );
     }
 
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("5");
-    const replayButton = screen.getByRole("button", { name: "Play again" });
-    expect(replayButton).toBeDefined();
-    await activateWithKeyboard(replayButton);
-    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0");
-  });
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(String(totalShapes));
+    await waitFor(
+      () => expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0"),
+      { timeout: 3000 },
+    );
+    expect(useGameStore.getState().roundNumber).toBe(2);
+    expect(useGameStore.getState().state).toBe("selecting");
+    const log = useGameStore.getState().stateLog;
+    expect(log.at(-2)).toMatchObject({ to: "roundComplete", action: "attemptMatch" });
+    expect(log.at(-1)).toEqual({ from: "roundComplete", to: "selecting", action: "advanceToNextRound" });
+  }, 10000);
 
   it("applies shake animation class to target silhouette on mismatch", () => {
     render(<App />);

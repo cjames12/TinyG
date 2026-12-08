@@ -49,7 +49,7 @@
 
 ### Key Files & Locations
 
-**Spec:** `_bmad-output/implementation-artifacts/spec-4-4-match-animation.md`  
+**Spec:** `_bmad-output/implementation-artifacts/epic-4/spec-4-4-match-animation.md`  
 **Code:** `src/App.tsx`, `src/App.css`  
 **Tests:** `src/game/story-4-4-match-animation.test.ts` (42 tests)  
 **Reports:**

@@ -7,7 +7,7 @@ route: 'dispatch'
 review_loop_iteration: 0
 baseline_commit: 'fd680c2f1369d75fa232e42ab8d6e50eb30c5285'
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-4-context.md'
+  - '{project-root}/_bmad-output/implementation-artifacts/epic-4/epic-4-context.md'
   - '{project-root}/_bmad-output/planning-artifacts/architecture-TinyG-2026-11-20/ARCHITECTURE.md'
 ---
 
